@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { adminClient, json, fail, requireAdmin, activeEvent } from '@/lib/server';
 import { encrypt, decrypt } from '@/lib/crypto';
 import { excludedPairs } from '@/lib/relations';
+import { loadRelations } from '@/lib/relationsServer';
 import { runDraw } from '@/lib/draw';
 import { sendPush } from '@/lib/push';
 
@@ -14,11 +15,12 @@ export async function POST(req) {
   if (!ev) return fail('Configura prima l’evento');
   if (ev.reveal_at && new Date(ev.reveal_at) <= new Date()) return fail('Lo svelamento è già avvenuto: non si può ripetere l’estrazione.');
 
-  const [{ data: people }, { data: rels }] = await Promise.all([
+  const [{ data: people }, rels] = await Promise.all([
     sb.from('profiles').select('id, display_name').eq('participates', true),
-    sb.from('relationships').select('user_id, other_id, rel_type'),
+    loadRelations().catch(() => null),
   ]);
-  const { set } = excludedPairs(rels || [], ev.exclusion_types || []);
+  if (!rels) return fail('Non riesco a leggere le relazioni, riprova tra poco.', 500);
+  const { set } = excludedPairs(rels.all, ev.exclusion_types || []);
 
   // Abbinamenti dell'anno precedente
   const previous = new Set();

@@ -84,7 +84,7 @@ function SantaMail() {
               </>
             ) : (
               <>
-                <GlassIcon name="gift" tone="red" size={44} />
+                <GlassIcon name="gift" tone="green" size={44} />
                 <div className="grow"><b>Il tuo Babbo Natale Segreto</b><div className="tiny">Rispondi in anonimo: non sai chi è (ancora!)</div></div>
               </>
             )}

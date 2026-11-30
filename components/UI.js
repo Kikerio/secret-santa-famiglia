@@ -23,7 +23,7 @@ export function Switch({ checked, onChange, label, disabled }) {
   );
 }
 
-export function Sheet({ open, onClose, title, children }) {
+export function Sheet({ open, onClose, title, children, className = '' }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === 'Escape' && onClose?.();
@@ -36,7 +36,7 @@ export function Sheet({ open, onClose, title, children }) {
   // Il foglio va agganciato a <body>: dentro la pagina finirebbe SOTTO la barra di navigazione.
   return createPortal(
     <div className="backdrop" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`sheet ${className}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" aria-hidden="true" />
         <div className="sheet-head">
           <h2>{title}</h2>

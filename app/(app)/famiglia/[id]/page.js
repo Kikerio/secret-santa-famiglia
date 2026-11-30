@@ -1,39 +1,33 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { getSupabase } from '@/lib/supabaseClient';
-import { Avatar, Spinner, useToast } from '@/components/UI';
+import { Avatar, Spinner } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { Stocking } from '@/components/Illustrations';
 import { BandFilter, ItemsByBand, ItemCard, IdentikitView } from '@/components/Wishlist';
-import { vibrate } from '@/lib/format';
+import { useClaims, StateLabel, ClaimActions, ReserveSheet, CashCard } from '@/components/Claims';
+import { PRICE_BANDS } from '@/lib/format';
 
 export default function MemberWishlist() {
   const { id } = useParams();
   const router = useRouter();
   const { profile, event } = useAuth();
-  const toast = useToast();
   const [member, setMember] = useState(null);
   const [details, setDetails] = useState(null);
   const [items, setItems] = useState(null);
-  const [claims, setClaims] = useState({});
   const [filter, setFilter] = useState('all');
   const [tab, setTab] = useState('list');
-  const [busyId, setBusyId] = useState(null);
+  const [reserving, setReserving] = useState(null);
+  const own = id === profile.id;
+  const api = useClaims(id, (items || []).map((x) => x.id), profile.id);
 
-  useEffect(() => { if (id === profile.id) router.replace('/desideri'); }, [id, profile.id, router]);
-
-  const loadClaims = useCallback(async (ids) => {
-    if (!ids.length) return setClaims({});
-    const { data } = await getSupabase().from('claims').select('*').in('item_id', ids);
-    setClaims(Object.fromEntries((data || []).map((c) => [c.item_id, c])));
-  }, []);
+  useEffect(() => { if (own) router.replace('/desideri'); }, [own, router]);
 
   useEffect(() => {
     const sb = getSupabase();
-    let ids = [];
     (async () => {
       const [{ data: m }, { data: d }, { data: w }] = await Promise.all([
         sb.from('profiles').select('id, display_name, avatar_url').eq('id', id).maybeSingle(),
@@ -41,51 +35,26 @@ export default function MemberWishlist() {
         sb.from('wishlist_items').select('*').eq('owner_id', id).order('created_at', { ascending: false }),
       ]);
       setMember(m); setDetails(d); setItems(w || []);
-      ids = (w || []).map((x) => x.id);
-      loadClaims(ids);
     })();
-    // Aggiornamenti in tempo reale delle prenotazioni
-    const ch = sb.channel(`claims-${id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'claims' }, () => loadClaims(ids))
-      .subscribe();
-    return () => { sb.removeChannel(ch); };
-  }, [id, loadClaims]);
+  }, [id]);
 
-  async function act(item, action) {
-    const sb = getSupabase();
-    setBusyId(item.id);
-    let error;
-    if (action === 'reserve') ({ error } = await sb.from('claims').insert({ item_id: item.id, claimer_id: profile.id, status: 'reserved' }));
-    if (action === 'purchase') ({ error } = await sb.from('claims').update({ status: 'purchased' }).eq('item_id', item.id));
-    if (action === 'unpurchase') ({ error } = await sb.from('claims').update({ status: 'reserved' }).eq('item_id', item.id));
-    if (action === 'cancel') ({ error } = await sb.from('claims').delete().eq('item_id', item.id));
-    setBusyId(null);
-    if (error) toast(error.code === '23505' ? 'Ops, qualcuno l’ha appena preso!' : 'Non riuscito, riprova');
-    else {
-      vibrate(10);
-      toast({ reserve: 'Opzionato! Solo tu lo sai', purchase: 'Segnato come acquistato', unpurchase: 'Tornato a “opzionato”', cancel: 'Prenotazione annullata' }[action]);
-    }
-    loadClaims(items.map((x) => x.id));
-  }
+  if (own || !member || !items || !api.claims) return <Spinner />;
 
-  if (!member || !items) return <Spinner />;
+  const cash = items.find((i) => i.kind === 'cash');
+  const gifts = cash?.cash_only ? [] : items.filter((i) => i.kind !== 'cash');
+  const free = gifts.filter((i) => !api.claims[i.id]);
+  const inFilter = (i) => filter === 'all' || PRICE_BANDS.find((b) => b.id === filter)?.test(i.price_chf === null || i.price_chf === undefined ? null : Number(i.price_chf));
+  // presi: prima quelli prenotati da me
+  const taken = gifts.filter((i) => api.claims[i.id] && inFilter(i)).sort((a, b) => Number(api.claims[b.id].mine) - Number(api.claims[a.id].mine));
 
-  function claimUI(item) {
-    const c = claims[item.id];
-    const busy = busyId === item.id;
-    if (!c) return { actions: <button className="btn primary claim-btn" disabled={busy} onClick={() => act(item, 'reserve')}>Lo prendo io</button> };
-    const mine = c.claimer_id === profile.id;
-    if (c.status === 'reserved') {
-      return mine
-        ? { badge: <span className="badge yellow">Opzionato da te</span>, actions: <>
-            <button className="btn green claim-btn" disabled={busy} onClick={() => act(item, 'purchase')}>✓ Segna acquistato</button>
-            <button className="btn ghost claim-btn" disabled={busy} onClick={() => act(item, 'cancel')}>Annulla</button></> }
-        : { badge: <span className="badge yellow">Qualcuno ha intenzione di prenderlo</span>, actions: <button className="btn ghost claim-btn" disabled>Già opzionato</button> };
-    }
-    return mine
-      ? { badge: <span className="badge green">✓ Acquistato da te</span>, actions: <button className="btn ghost claim-btn" disabled={busy} onClick={() => act(item, 'unpurchase')}>Annulla</button> }
-      : { badge: <span className="badge green">✓ Già acquistato</span>, dim: true, actions: null };
-  }
+  // si può prenotare in anonimo solo con la migrazione 002; prima si prenota subito
+  const reserve = (item) => (api.anonReady ? setReserving(item) : api.act(item, 'reserve'));
+
+  const card = (it) => {
+    const c = api.claims[it.id];
+    return <ItemCard key={it.id} item={it} dim={!!c && !c.mine} status={<StateLabel claim={c} />}
+      actions={<ClaimActions item={it} claim={c} api={api} onReserve={reserve} />} />;
+  };
 
   return (
     <div className="stack">
@@ -100,7 +69,7 @@ export default function MemberWishlist() {
       </div>
       {tab === 'id' ? (
         <div className="glass card"><IdentikitView details={details} /></div>
-      ) : items.length === 0 ? (
+      ) : !cash && gifts.length === 0 ? (
         <div className="glass card empty">
           <Stocking style={{ width: 110, height: 110 }} />
           <h2>Lista ancora vuota</h2>
@@ -108,14 +77,26 @@ export default function MemberWishlist() {
         </div>
       ) : (
         <>
-          <BandFilter value={filter} onChange={setFilter} budget={event?.budget_chf} />
-          <ItemsByBand items={items} filter={filter} budget={event?.budget_chf} render={(it) => {
-            const u = claimUI(it);
-            return <ItemCard key={it.id} item={it} badge={u.badge} dim={u.dim} actions={u.actions} />;
-          }} />
+          {cash && <CashCard item={cash} claim={api.claims[cash.id]} api={api} onReserve={reserve} budget={event?.budget_chf} />}
+          {cash?.cash_only && <p className="small muted center">{member.display_name} ha chiesto solo contanti.</p>}
+          {gifts.length > 0 && (
+            <>
+              <BandFilter value={filter} onChange={setFilter} budget={event?.budget_chf} />
+              {free.some(inFilter)
+                ? <ItemsByBand items={free} filter={filter} budget={event?.budget_chf} className="viewer" render={card} />
+                : <p className="muted small center mt-16">{free.length ? 'Nessun regalo disponibile in questa fascia.' : 'I regali sono già tutti presi.'}</p>}
+              {taken.length > 0 && (
+                <section aria-labelledby="taken-h">
+                  <div className="group-head"><h3 id="taken-h">Già presi</h3></div>
+                  <div className="items viewer">{taken.map(card)}</div>
+                </section>
+              )}
+            </>
+          )}
           <p className="tiny center mt-8">{member.display_name} non vede mai le prenotazioni sulla sua lista.</p>
         </>
       )}
+      <ReserveSheet item={reserving} onClose={() => setReserving(null)} onConfirm={(it, anon) => { setReserving(null); api.act(it, 'reserve', anon); }} />
     </div>
   );
 }

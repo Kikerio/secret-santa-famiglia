@@ -5,7 +5,9 @@ import { getSupabase } from '@/lib/supabaseClient';
 import { Spinner, useToast } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { Gingerbread } from '@/components/Illustrations';
-import { ShopSearch, BandFilter, ItemsByBand, ItemCard, ItemForm, DETAIL_FIELDS } from '@/components/Wishlist';
+import { ShopSearch, BandFilter, ItemsByBand, ItemCard, DETAIL_FIELDS } from '@/components/Wishlist';
+import ItemForm from '@/components/ItemForm';
+import CashSettings from '@/components/CashSettings';
 
 export default function MyWishlist() {
   const { profile, event } = useAuth();
@@ -15,9 +17,19 @@ export default function MyWishlist() {
   const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState(null); // null | 'new' | item
 
+  const [cashReady, setCashReady] = useState(false);
+  // la riga "contanti" ha la sua card, non è un desiderio della lista
+  const [cash, setCash] = useState(null);
+
   async function load() {
-    const { data } = await getSupabase().from('wishlist_items').select('*').eq('owner_id', profile.id).order('created_at', { ascending: false });
-    setItems(data || []);
+    const sb = getSupabase();
+    const [{ data }, probe] = await Promise.all([
+      sb.from('wishlist_items').select('*').eq('owner_id', profile.id).order('created_at', { ascending: false }),
+      sb.from('wishlist_items').select('kind').limit(1),
+    ]);
+    setCashReady(!probe.error);
+    setCash((data || []).find((i) => i.kind === 'cash') || null);
+    setItems((data || []).filter((i) => i.kind !== 'cash'));
   }
   useEffect(() => { load(); }, []); // eslint-disable-line
 
@@ -44,8 +56,7 @@ export default function MyWishlist() {
   return (
     <div className="stack">
       <div className="page-head">
-        <div><h1>I miei desideri</h1><p className="sub">Aiuta il tuo Babbo Natale Segreto</p></div>
-        {tab === 'list' && <button className="btn primary icon" onClick={() => setEditing('new')} aria-label="Aggiungi desiderio"><Ico.plus width={24} height={24} /></button>}
+        <div><h1>Desideri</h1><p className="sub">Aiuta il tuo Babbo Natale Segreto</p></div>
       </div>
       <div className="segmented" role="tablist" aria-label="Sezioni">
         <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>Wishlist</button>
@@ -54,13 +65,14 @@ export default function MyWishlist() {
 
       {tab === 'list' ? (
         <>
+          <button type="button" className="btn primary add-wish" onClick={() => setEditing('new')}><Ico.plus width={22} height={22} /> Aggiungi desiderio</button>
           <ShopSearch />
+          {cashReady && <CashSettings userId={profile.id} cash={cash} onChange={load} />}
           {!items ? <Spinner /> : items.length === 0 ? (
             <div className="glass card empty">
               <Gingerbread style={{ width: 120, height: 120 }} />
               <h2>La tua lista è vuota</h2>
-              <p className="small muted">Incolla il link di un prodotto o scrivi un’idea: chi ti ha pescato ti ringrazierà!</p>
-              <button className="btn primary mt-8" onClick={() => setEditing('new')}><Ico.plus width={20} height={20} /> Aggiungi il primo desiderio</button>
+              <p className="small muted">Cerca un regalo, incolla un link o scrivi un’idea: chi ti ha pescato ti ringrazierà!</p>
             </div>
           ) : (
             <>

@@ -4,7 +4,7 @@ import { vibrate } from '@/lib/format';
 
 const THRESHOLD = 0.55;
 
-/** Lamina argento satinata da grattare (canvas). */
+/** Lamina "aurora" rossa e verde da grattare (canvas). */
 export default function ScratchCard({ children, onReveal }) {
   const wrap = useRef(null);
   const canvas = useRef(null);
@@ -75,6 +75,7 @@ export default function ScratchCard({ children, onReveal }) {
         <div className="under" aria-hidden={!gone}>{children}</div>
         <canvas ref={canvas} className={gone ? 'gone' : ''} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="img" aria-label="Lamina da grattare: passa il dito o il mouse per scoprire chi hai pescato" />
+        <span className="sheen" aria-hidden="true" />
         {!started && !gone && <span className="hint-chip" aria-hidden="true">Passa il dito o il mouse</span>}
       </div>
       {!gone && (
@@ -87,20 +88,38 @@ export default function ScratchCard({ children, onReveal }) {
 }
 
 function paintFoil(ctx, w, h, dpr) {
+  // aurora: rubino → ciliegia → smeraldo
   const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, '#B8BCC4'); g.addColorStop(0.3, '#ECEEF2'); g.addColorStop(0.55, '#C4C8D0');
-  g.addColorStop(0.78, '#F3F4F7'); g.addColorStop(1, '#AEB3BC');
+  g.addColorStop(0, '#7A0423'); g.addColorStop(0.4, '#C00E36'); g.addColorStop(0.58, '#2A0512'); g.addColorStop(0.69, '#033522'); g.addColorStop(1, '#0C8A5E');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  // satinatura
-  for (let i = 0; i < 1800; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.22})`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 6 * dpr * Math.random(), dpr);
+  const light = (x, y, r, rgb, a) => {
+    const l = ctx.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * r);
+    l.addColorStop(0, `rgba(${rgb},${a})`); l.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = l; ctx.fillRect(0, 0, w, h);
+  };
+  light(0.18, 0.12, 0.55, '240,60,98', 0.85);
+  light(0.92, 0.2, 0.5, '110,2,30', 0.7);
+  light(0.88, 0.92, 0.6, '22,184,124', 0.92);
+  light(0.08, 0.96, 0.45, '120,3,36', 0.75);
+  light(0.62, 0.02, 0.35, '255,150,165', 0.45);
+  // grana leggera
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, dpr, dpr);
   }
-  // etichetta centrale
-  ctx.fillStyle = '#1C1C1E';
+  // lastra di vetro dietro al testo
+  const pw = Math.min(w - 40 * dpr, 290 * dpr), ph = 104 * dpr, px = (w - pw) / 2, py = h / 2 - ph / 2 - 8 * dpr;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 22 * dpr); else ctx.rect(px, py, pw, ph);
+  ctx.fillStyle = 'rgba(28,3,12,0.30)'; ctx.fill();
+  const edge = ctx.createLinearGradient(px, py, px + pw, py + ph);
+  edge.addColorStop(0, 'rgba(255,255,255,0.75)'); edge.addColorStop(0.5, 'rgba(255,255,255,0.1)'); edge.addColorStop(1, 'rgba(255,255,255,0.3)');
+  ctx.strokeStyle = edge; ctx.lineWidth = dpr; ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `700 ${26 * dpr}px -apple-system, system-ui, sans-serif`;
-  ctx.fillText('Gratta qui', w / 2, h / 2 - 12 * dpr);
-  ctx.font = `400 ${15 * dpr}px -apple-system, system-ui, sans-serif`;
-  ctx.fillText('Scopri chi hai pescato', w / 2, h / 2 + 20 * dpr);
+  const font = '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+  ctx.font = `700 ${30 * dpr}px ${font}`;
+  ctx.fillText('Gratta qui', w / 2, py + 38 * dpr);
+  ctx.font = `400 ${17 * dpr}px ${font}`;
+  ctx.fillText('Scopri chi hai pescato', w / 2, py + 74 * dpr);
 }

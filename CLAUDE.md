@@ -3,7 +3,8 @@
 ## Stack
 - Next.js 16 (App Router, **JavaScript**, niente TypeScript), React 19
 - **CSS puro** con variabili in `app/globals.css` (niente Tailwind, niente CSS-in-JS)
-- Supabase: Auth, PostgreSQL + RLS, Storage (`avatars`), Realtime (`messages`, `claims`)
+- Supabase: Auth, PostgreSQL + RLS, Storage (`avatars`, `gifts`), Realtime (`messages`)
+- `sharp` (foto), SerpApi (ricerca regali, `lib/serpapi.js`)
 - `web-push` (notifiche), `canvas-confetti` (celebrazioni)
 - Deploy: GitHub privato → Vercel (con Cron). **Mai GitHub Pages.**
 
@@ -14,15 +15,20 @@
 4. Payload delle notifiche push: **mai nomi** di abbinamenti.
 5. `SUPABASE_SERVICE_ROLE_KEY`, `DRAW_SECRET`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` solo in Route Handlers (`lib/server.js` importa `server-only`). Mai prefisso `NEXT_PUBLIC_`.
 6. `profiles` non è modificabile dal client (niente auto-promozione `is_admin`): si passa da `/api/profile` e `/api/admin/*`.
+7. Le prenotazioni anonime non rivelano il nome: si leggono con la funzione `wishlist_claims` (niente Realtime su `claims`).
+8. `relationship_blocks` solo lato server.
+9. Il server scarica pagine e foto esterne **solo** con `safeGet` (`lib/safeFetch.js`); le foto si salvano con `lib/images.js`.
+10. `SERPAPI_KEY` solo sul server; non scrivere nei log l'indirizzo della richiesta.
 
 ## Database
 - `supabase/001_schema.sql` è già stato eseguito: **non modificarlo**.
 - Ogni modifica va in un nuovo file numerato: `supabase/002_descrizione.sql`, `003_...`.
 - `supabase/900_test_privacy.sql` va rieseguito dopo ogni modifica alle policy.
 
-## Design system "Natale elegante in vetro"
-- Zero dark mode. Sfondo `--snow` con luci soffuse e neve leggera. Rosso profondo `--berry`, verde abete `--fir`, oro tenue `--gold`.
-- Vetro su barre, fogli, card in evidenza e pulsanti flottanti. Testo base 18px, secondario ≥ 14px, contrasto AA.
+## Design system "aurora natalizia" (versione chiara)
+- Tema chiaro (`const THEME = 'light'` in `app/layout.js`). Sfondo a sfumature morbide rosso/verde (`components/Aurora.js`), niente neve.
+- Solo rosso e verde come colori; gerarchie, font, spazi e layout della versione minimale restano invariati.
+- Vetro con bordo luminoso su barre, fogli e card in evidenza. Testo ≥ 16px, contrasto AA.
 - Nessun logo, icona o immagine di Apple.
 - Rispettare `prefers-reduced-motion`, `prefers-reduced-transparency`, `prefers-contrast`.
 

@@ -110,6 +110,54 @@ do $$ declare n int; others int; begin
 end $$;
 reset role;
 
+-- ---------------------------------------------------------------
+-- (d) Migrazione 002: stati dei regali, anonimato, gruppi, blocchi
+-- (richiede 002_regali_contanti_famiglie.sql già eseguito)
+-- ---------------------------------------------------------------
+set local role authenticated;
+-- Anna (proprietaria): la funzione non le restituisce nulla sulla sua lista
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$ declare n int; begin
+  select count(*) into n from public.wishlist_claims('00000000-0000-4000-8000-00000000000a');
+  if n <> 0 then raise exception 'TEST FALLITO (d): la proprietaria legge % stati della sua lista', n; end if;
+  begin
+    select count(*) into n from public.relationship_blocks;
+    raise exception 'TEST FALLITO (d): un utente legge relationship_blocks';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.family_group_members (group_id, user_id)
+    values (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b');
+    raise exception 'TEST FALLITO (d): un utente ha iscritto un altro a un gruppo';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- Bruno rende anonima la sua prenotazione
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+update public.claims set anonymous = true where item_id = '00000000-0000-4000-8000-0000000000f1';
+do $$ declare r record; begin
+  select * into r from public.wishlist_claims('00000000-0000-4000-8000-00000000000a');
+  if r.claimer_name is distinct from 'Test Bruno' or not r.mine then raise exception 'TEST FALLITO (d): Bruno non vede la propria prenotazione'; end if;
+end $$;
+-- Carla vede che è preso, ma non da chi, né leggendo la tabella
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+do $$ declare n int; r record; begin
+  select count(*) into n from public.claims where item_id = '00000000-0000-4000-8000-0000000000f1';
+  if n <> 0 then raise exception 'TEST FALLITO (d): Carla legge la riga di una prenotazione anonima'; end if;
+  select * into r from public.wishlist_claims('00000000-0000-4000-8000-00000000000a');
+  if r.item_id is null then raise exception 'TEST FALLITO (d): Carla dovrebbe vedere che il regalo è preso'; end if;
+  if r.claimer_name is not null or r.mine then raise exception 'TEST FALLITO (d): Carla scopre chi ha prenotato in anonimo'; end if;
+  update public.claims set status = 'purchased' where item_id = '00000000-0000-4000-8000-0000000000f1';
+  delete from public.claims where item_id = '00000000-0000-4000-8000-0000000000f1';
+end $$;
+-- e le sue modifiche non hanno toccato nulla
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$ declare n int; begin
+  select count(*) into n from public.claims where status = 'reserved' and item_id = '00000000-0000-4000-8000-0000000000f1';
+  if n <> 1 then raise exception 'TEST FALLITO (d): un altro utente ha cambiato la prenotazione'; end if;
+end $$;
+reset role;
+
 select '✅ TUTTI I TEST DI PRIVACY SUPERATI' as risultato;
 
 rollback;  -- nessun dato di prova resta nel database

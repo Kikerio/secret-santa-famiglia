@@ -73,7 +73,7 @@ export default function InstallGuide() {
 
         <div className="glass card stack" style={{ gap: 8 }}>
           <div className="row"><GlassIcon name="phone" tone="ice" size={36} /><h3>iOS 16.4 – 18</h3></div>
-          <p className="small">Il tasto <b>Condividi</b> <Ico.share width={18} height={18} style={{ verticalAlign: '-3px', color: '#0A84FF' }} aria-hidden="true" /> è già visibile nella barra in basso: toccalo e continua dal passo 3.</p>
+          <p className="small">Il tasto <b>Condividi</b> <Ico.share width={18} height={18} style={{ verticalAlign: '-3px' }} aria-hidden="true" /> è già visibile nella barra in basso: toccalo e continua dal passo 3.</p>
         </div>
 
         <div className="glass card stack" style={{ gap: 8 }}>

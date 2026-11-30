@@ -2,17 +2,18 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 import { adminClient, json, requireAdmin, activeEvent } from '@/lib/server';
 import { excludedPairs } from '@/lib/relations';
+import { loadRelations } from '@/lib/relationsServer';
 
 export async function GET(req) {
   const { error } = await requireAdmin(req);
   if (error) return error;
   const sb = adminClient();
   const ev = await activeEvent();
-  const [{ data: members }, { data: rels }] = await Promise.all([
+  const [{ data: members }, rels] = await Promise.all([
     sb.from('profiles').select('id, username, display_name, avatar_url, participates, is_admin').order('display_name'),
-    sb.from('relationships').select('user_id, other_id, rel_type'),
+    loadRelations().catch(() => ({ all: [] })),
   ]);
-  const { list } = excludedPairs(rels || [], ev?.exclusion_types || []);
+  const { list } = excludedPairs(rels.all, ev?.exclusion_types || []);
   let drawCount = 0, scratched = 0;
   if (ev) {
     const { data: d } = await sb.from('draws').select('scratched_at').eq('event_id', ev.id);

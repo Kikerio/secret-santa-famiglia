@@ -1,6 +1,6 @@
 # 🎁 Secret Santa di Famiglia
 
-Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codice famiglia, relazioni "Chi è per te?", estrazione segreta e cifrata, gratta e vinci, wishlist con prezzi in CHF, prenotazioni anti-doppione, Santa Mail anonima in tempo reale, notifiche push e Grande Svelamento.
+Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codice famiglia, relazioni "Chi è per te?" (con deduzione automatica) e sottofamiglie, ricerca regali nei negozi, estrazione segreta e cifrata, gratta e vinci, wishlist con prezzi in CHF, prenotazioni anti-doppione, Santa Mail anonima in tempo reale, notifiche push e Grande Svelamento.
 
 **Stack:** Next.js 16 · Supabase (Auth, Postgres + RLS, Storage, Realtime) · web-push · Vercel (+ Cron)
 
@@ -45,8 +45,9 @@ Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codi
 > | Ordine | File | Quando |
 > |---|---|---|
 > | 1 | `001_schema.sql` | Subito, una volta sola |
-> | 2 | `900_test_privacy.sql` | Facoltativo, per verificare la privacy (non lascia dati) |
-> | 3+ | `002_…sql`, `003_…sql` | Solo per modifiche future, in ordine numerico |
+> | poi | `900_test_privacy.sql` | Dopo il 002, per verificare la privacy (non lascia dati) |
+> | 2 | `002_regali_contanti_famiglie.sql` | Subito dopo il 001 (vedi 2.6) |
+> | 3+ | `003_…sql` | Solo per modifiche future, in ordine numerico |
 >
 > ⚠️ Non rieseguire né modificare `001_schema.sql` dopo il primo avvio: le modifiche vanno sempre in un nuovo file numerato.
 
@@ -60,7 +61,18 @@ Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codi
 Il bucket pubblico **`avatars`** viene creato dallo script (max 1 MB, JPEG/PNG/WebP). Puoi controllarlo in **Storage**. Le foto vengono caricate solo dal server.
 
 ### 2.5 Realtime
-Già attivato dallo script. Per controllare: **Database → Publications → supabase_realtime** deve includere `messages` e `claims`.
+Già attivato dallo script. Per controllare: **Database → Publications → supabase_realtime** deve includere `messages`. Dopo la migrazione 002 non deve più includere `claims` (la lista si aggiorna da sola ogni pochi secondi).
+
+### 2.6 Migrazione 002: stati dei regali, contanti, relazioni, sottofamiglie
+Non cancella nulla e si può eseguire più volte. Finché non la esegui, il sito funziona come prima e le funzioni nuove restano nascoste.
+
+1. Apri https://supabase.com → il tuo progetto → **SQL Editor** → **New query**.
+2. Apri `supabase/002_regali_contanti_famiglie.sql` su GitHub, premi l'icona **Copy raw file**.
+3. Incolla nel SQL Editor e premi **Run** (se Supabase avvisa che ci sono operazioni "destructive", sono la sostituzione delle regole di sicurezza: conferma).
+4. In basso deve comparire `✅ Migrazione 002 eseguita`.
+5. **New query** → copia e incolla `supabase/900_test_privacy.sql` → **Run** → deve comparire `✅ TUTTI I TEST DI PRIVACY SUPERATI`.
+
+Cosa aggiunge: `claims.anonymous`, la funzione `wishlist_claims`, le colonne `wishlist_items.kind` e `cash_only`, le tabelle `family_groups`, `family_group_members`, `relationship_blocks` e il bucket foto `gifts`.
 
 ---
 
@@ -73,13 +85,22 @@ Copia `.env.example` in `.env.local` (per il locale) e compila. Le stesse variab
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → Project URL | sì |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → API → `anon` `public` key | sì |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → API → `service_role` key | **NO, segreta** |
-| `FAMILY_CODE` | Il codice da dare ai parenti (es. `PANETTONE2026`) | segreta |
+| `FAMILY_CODE` | Il codice da dare ai parenti (sceglilo tu e non scriverlo nel repository) | segreta |
 | `ADMIN_USERNAMES` | Nome/i utente che diventano organizzatori alla registrazione, separati da virgola (es. `kika`) | — |
 | `DRAW_SECRET` | Stringa casuale lunga (≥ 32 caratteri). Cifra gli abbinamenti. **Non cambiarla dopo l'estrazione!** | **NO** |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Vedi sotto | sì |
 | `VAPID_PRIVATE_KEY` | Vedi sotto | **NO** |
 | `VAPID_SUBJECT` | `mailto:` + la tua email | — |
 | `CRON_SECRET` | Stringa casuale (Vercel la usa per chiamare il cron) | **NO** |
+| `SERPAPI_KEY` | Facoltativa: attiva la ricerca regali (vedi 3.1) | **NO** |
+
+### 3.1 Ricerca regali (SerpApi)
+1. Registrati su https://serpapi.com (piano **Free**: 250 ricerche al mese, 50 all'ora; verificato il 30.11.2026).
+2. Copia la **API Key** dalla pagina del tuo account.
+3. Vercel → progetto → **Settings → Environment Variables** → nome `SERPAPI_KEY`, incolla il valore → **Save**.
+4. **Deployments → … → Redeploy**.
+
+Ogni ricerca ne consuma 1 e la scelta di un prodotto 1 in più (circa 125 regali al mese). Senza chiave resta attiva l'aggiunta con link o a mano. La chiave è usata solo dal server.
 
 **Generare le chiavi delle notifiche (VAPID):**
 ```bash
@@ -156,7 +177,8 @@ Nel **SQL Editor** di Supabase incolla ed esegui `supabase/900_test_privacy.sql`
 Lo script crea 3 utenti finti, simula le loro sessioni e verifica che:
 - **(a)** la proprietaria di una wishlist non veda le prenotazioni sui suoi oggetti (mentre gli altri sì);
 - **(b)** nessun utente possa leggere o scrivere la tabella `draws`;
-- **(c)** Santa Mail non abbia colonne del mittente, ognuno legga solo le proprie copie e nessuno possa scrivere messaggi aggirando l'API; inoltre nessuno può darsi il ruolo di organizzatore.
+- **(c)** Santa Mail non abbia colonne del mittente, ognuno legga solo le proprie copie e nessuno possa scrivere messaggi aggirando l'API; inoltre nessuno può darsi il ruolo di organizzatore;
+- **(d)** la proprietaria non ottenga nulla nemmeno dalla funzione `wishlist_claims`, le prenotazioni anonime restino anonime e nessuno modifichi quelle altrui (richiede la migrazione 002).
 
 Risultato atteso: `✅ TUTTI I TEST DI PRIVACY SUPERATI`. Alla fine fa `ROLLBACK`: nessun dato di prova resta nel database.
 
@@ -176,9 +198,13 @@ Risultato atteso: `✅ TUTTI I TEST DI PRIVACY SUPERATI`. Alla fine fa `ROLLBACK
 - [ ] Guida installazione: Safari → ••• → Condividi → Aggiungi alla schermata Home → Apri come app web → Aggiungi
 - [ ] L'app si apre dall'icona a tutto schermo (niente barra di Safari), notch e barra Home rispettati
 - [ ] Profilo → **Attiva notifiche** → arriva la notifica di prova
-- [ ] Wishlist: incolla un link Galaxus/Digitec → titolo, foto e prezzo compilati; link Amazon → form manuale
+- [ ] Wishlist: **Cerca un regalo** → tocco un risultato → foto, prezzo, negozio e link compilati
+- [ ] Wishlist: incolla un link di un negozio → anteprima con foto; se il negozio non si lascia leggere (es. Amazon) compare il segnaposto e posso **Cambiare foto**
+- [ ] "Preferisco soldi": insieme alla lista / al posto della lista
+- [ ] Prenotazione anonima: un terzo account vede solo "Prenotato"
+- [ ] Famiglia: gruppi, ricerca per nome, relazioni "Aggiunta in automatico"
 - [ ] Stella "Desiderio top", fasce di prezzo e badge "Fascia Secret Santa"
-- [ ] Da un altro account: "Lo prendo io" → "Segna acquistato" → il proprietario **non** vede nulla
+- [ ] Da un altro account: "Lo prendo io" → "L'ho comprato" → il proprietario **non** vede nulla
 - [ ] Estrazione dal pannello (slider + conferma) → notifica a tutti
 - [ ] Gratta e vinci col dito → al 55% coriandoli e card del destinatario
 - [ ] Santa Mail nei due sensi, in tempo reale, con notifica senza nomi
@@ -207,6 +233,7 @@ Risultato atteso: `✅ TUTTI I TEST DI PRIVACY SUPERATI`. Alla fine fa `ROLLBACK
 | Le notifiche non arrivano su iPhone | Serve iOS 16.4+, app aperta **dall'icona** in Home, notifiche attivate dal Profilo; controlla le chiavi VAPID |
 | "DRAW_SECRET mancante" | Aggiungi la variabile su Vercel. Se la cambi dopo l'estrazione, ripeti l'estrazione |
 | La foto profilo non si carica | Il bucket `avatars` deve esistere ed essere pubblico (Storage) |
+| La ricerca dice "non è ancora attiva" | Manca `SERPAPI_KEY` su Vercel → aggiungila e fai **Redeploy** |
 | Il link prodotto non si compila | Alcuni negozi bloccano la lettura: compila a mano, l'app lo propone in automatico |
 | Estrazione impossibile | Il messaggio dice chi è rimasto senza opzioni: disattiva una categoria di esclusione o aggiungi partecipanti |
 
@@ -218,11 +245,11 @@ app/
   (auth)/login, registrati        accesso
   (app)/home, desideri, famiglia, santa-mail, profilo, admin, svelamento, benvenuto
   installa/                       guida PWA iPhone
-  api/                            register, profile, draw, reveal, messages, scrape, push, cron, admin/*
+  api/                            register, profile, draw, reveal, messages, search, scrape, image, relations, push, cron, admin/*
 components/                       UI, icone glass, illustrazioni SVG, gratta e vinci, slider…
 lib/                              server (service role), crypto, draw (backtracking), push, format
 public/                           manifest.json, sw.js, icons/
-supabase/                         001_schema.sql, 900_test_privacy.sql
+supabase/                         001_schema.sql, 002_regali_contanti_famiglie.sql, 900_test_privacy.sql
 ```
 
 ### Illustrazioni

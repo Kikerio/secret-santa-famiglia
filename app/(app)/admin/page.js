@@ -7,7 +7,7 @@ import { api } from '@/lib/supabaseClient';
 import { Avatar, Spinner, Switch, Sheet, PasswordInput, useToast } from '@/components/UI';
 import { GlassIcon, Ico } from '@/components/Icons';
 import SlideToConfirm from '@/components/SlideToConfirm';
-import { REL_TYPES, REL_LABEL } from '@/lib/relations';
+import { REL_TYPES, REL_LABEL, NUCLEUS_TYPES } from '@/lib/relations';
 import { toLocalInput, fromLocalInput, dateLong } from '@/lib/format';
 import { celebrate } from '@/lib/celebrate';
 
@@ -60,6 +60,12 @@ export default function Admin() {
   }
   async function toggleType(t, on) {
     const types = on ? [...ev.exclusion_types, t] : ev.exclusion_types.filter((x) => x !== t);
+    setEv({ ...ev, exclusion_types: types });
+    try { await api('/api/admin/event', { method: 'POST', body: { exclusion_types: types } }); load(); } catch (err) { toast(err.message); }
+  }
+  async function toggleNucleus(on) {
+    const rest = ev.exclusion_types.filter((x) => !NUCLEUS_TYPES.includes(x));
+    const types = on ? [...rest, ...NUCLEUS_TYPES] : rest;
     setEv({ ...ev, exclusion_types: types });
     try { await api('/api/admin/event', { method: 'POST', body: { exclusion_types: types } }); load(); } catch (err) { toast(err.message); }
   }
@@ -126,6 +132,11 @@ export default function Admin() {
       <section className="glass card stack" aria-labelledby="exc-h">
         <div className="row"><GlassIcon name="heart" tone="green" /><h2 id="exc-h" className="grow">Esclusioni</h2></div>
         <p className="small muted">Questi legami impediscono l’abbinamento in entrambi i sensi, anche se dichiarati da uno solo dei due.</p>
+        <div className="nucleus row">
+          <div className="grow"><b>Non estrarre persone dello stesso nucleo</b><div className="small muted">Genitori, figli e coniugi o partner</div></div>
+          <Switch checked={NUCLEUS_TYPES.every((t) => ev.exclusion_types.includes(t))} onChange={toggleNucleus} label="Non estrarre persone dello stesso nucleo" />
+        </div>
+        <h3 className="mt-8">Per singolo legame</h3>
         <div className="list">
           {REL_TYPES.map((t) => (
             <div className="list-row" key={t.id}>
@@ -137,7 +148,7 @@ export default function Admin() {
         <h3 className="mt-8">Coppie escluse ({data.exclusions.length})</h3>
         {data.exclusions.length === 0 ? <p className="small muted">Nessuna coppia esclusa.</p> : (
           <ul className="small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>
-            {data.exclusions.map((p, i) => <li key={i}><b>{nameOf[p.a]}</b> ⇄ <b>{nameOf[p.b]}</b> <span className="muted">({REL_LABEL[p.rel_type]})</span></li>)}
+            {data.exclusions.map((p, i) => <li key={i}><b>{nameOf[p.a]}</b> ⇄ <b>{nameOf[p.b]}</b> <span className="muted">({REL_LABEL[p.rel_type]}{p.auto ? ', aggiunta in automatico' : ''})</span></li>)}
           </ul>
         )}
       </section>
