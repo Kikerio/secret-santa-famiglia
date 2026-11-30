@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, createContext, useContext, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { initials } from '@/lib/format';
 import { Ico } from './Icons';
 
@@ -32,17 +33,19 @@ export function Sheet({ open, onClose, title, children }) {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Il foglio va agganciato a <body>: dentro la pagina finirebbe SOTTO la barra di navigazione.
+  return createPortal(
     <div className="backdrop" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" aria-hidden="true" />
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="btn ghost icon" onClick={onClose} aria-label="Chiudi"><Ico.x width={20} height={20} /></button>
+          <button type="button" className="btn ghost icon" onClick={onClose} aria-label="Chiudi"><Ico.x width={20} height={20} /></button>
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

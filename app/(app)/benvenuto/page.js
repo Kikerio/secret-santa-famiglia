@@ -24,12 +24,12 @@ export default function Welcome() {
       <div className="steps" aria-hidden="true"><i className="on" /><i className="on" /><i /></div>
       <div className="hero" style={{ marginBottom: 4 }}>
         <Stocking style={{ width: 130, height: 130 }} />
-        <h1>Ciao {profile.display_name}! 👋</h1>
+        <h1>Ciao {profile.display_name}!</h1>
         <p>Dicci chi è per te ogni familiare. Così evitiamo di farti pescare il partner o i genitori.</p>
       </div>
       <RelationsEditor />
       <p className="tiny center">Puoi cambiarlo quando vuoi dal tuo Profilo.</p>
-      <button className="btn primary block" onClick={finish} disabled={busy}>Fatto, andiamo! 🎄</button>
+      <button className="btn primary block" onClick={finish} disabled={busy}>Fatto, andiamo!</button>
       <button className="link-btn" onClick={finish}>Lo faccio più tardi</button>
     </div>
   );

@@ -12,7 +12,7 @@ export function useCountdown(target) {
 export default function Countdown({ target }) {
   const c = useCountdown(target);
   if (!c) return <p className="muted small">Data da definire</p>;
-  if (c.ms === 0) return <p className="rounded" style={{ fontSize: 22, fontWeight: 800 }}>È il giorno dei regali! 🎁</p>;
+  if (c.ms === 0) return <p className="rounded" style={{ fontSize: 22, fontWeight: 800 }}>È il giorno dei regali!</p>;
   const cells = [['d', 'giorni'], ['h', 'ore'], ['m', 'min'], ['s', 'sec']];
   return (
     <div className="countdown-grid countdown" role="timer" aria-label={`Mancano ${c.d} giorni, ${c.h} ore e ${c.m} minuti`}>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/AuthProvider';
 import { api, getSupabase } from '@/lib/supabaseClient';
 import { Avatar, Spinner } from '@/components/UI';
-import { GlassIcon } from '@/components/Icons';
+import { GlassIcon, Ico } from '@/components/Icons';
 import ScratchCard from '@/components/ScratchCard';
 import Countdown from '@/components/Countdown';
 import InstallBanner from '@/components/InstallBanner';
@@ -50,15 +50,12 @@ export default function Home() {
   return (
     <div className="cascade stack" style={{ gap: 14 }}>
       <header className="hello">
-        <Avatar src={profile.avatar_url} name={profile.display_name} size={52} />
         <div className="grow">
-          <div className="greet">{greeting()} 👋</div>
+          <div className="greet">{greeting()}</div>
           <h1>{firstName}</h1>
         </div>
-        <GlassIcon name="snow" tone="ice" size={40} />
+        <Link href="/profilo" aria-label="Apri il profilo"><Avatar src={profile.avatar_url} name={profile.display_name} size={44} /></Link>
       </header>
-
-      <InstallBanner />
 
       {/* Card centrale */}
       <section aria-labelledby="draw-title">
@@ -136,7 +133,7 @@ export default function Home() {
         revealOpen ? (
           <Link href="/svelamento" className="glass banner-reveal">
             <GlassIcon name="sparkle" tone="gold" size={48} />
-            <div className="grow"><b className="rounded" style={{ fontSize: 18 }}>Il Grande Svelamento è aperto!</b><div className="small muted">Scopri chi ha pescato chi ✨</div></div>
+            <div className="grow"><b className="rounded" style={{ fontSize: 18 }}>Il Grande Svelamento è aperto!</b><div className="small muted">Scopri chi ha pescato chi</div></div>
           </Link>
         ) : (
           <div className="glass banner-reveal" aria-disabled="true">
@@ -147,11 +144,15 @@ export default function Home() {
       )}
 
       {/* Accesso rapido */}
-      <nav className="pills" aria-label="Accesso rapido">
-        <Link href="/desideri" className="pill"><GlassIcon name="gift" tone="red" size={32} />La mia wishlist</Link>
-        <Link href="/famiglia" className="pill"><GlassIcon name="family" tone="green" size={32} />Liste famiglia</Link>
-        <Link href="/santa-mail" className="pill"><GlassIcon name="mail" tone="gold" size={32} />Santa Mail</Link>
+      <nav className="glass card sm list" aria-label="Accesso rapido">
+        {[['/desideri', 'gift', 'red', 'La mia wishlist'], ['/famiglia', 'family', 'green', 'Liste famiglia'], ['/santa-mail', 'mail', 'ice', 'Santa Mail']].map(([href, icon, tone, label]) => (
+          <Link key={href} href={href} className="list-row">
+            <GlassIcon name={icon} tone={tone} size={32} /><span className="grow">{label}</span><Ico.chevron className="chev" />
+          </Link>
+        ))}
       </nav>
+
+      <InstallBanner />
     </div>
   );
 }
@@ -169,10 +170,10 @@ function ReceiverInner({ r }) {
 function ReceiverCard({ r, fresh }) {
   return (
     <div className="glass strong receiver-card" aria-live={fresh ? 'polite' : undefined}>
-      <span className="who">🎁 Quest’anno fai il regalo a</span>
+      <span className="who">Quest’anno fai il regalo a</span>
       <Avatar src={r?.avatar_url} name={r?.display_name} size={108} />
       <h2>{r?.display_name}</h2>
-      <p className="small muted">È un segreto: non dirlo a nessuno 🤫</p>
+      <p className="small muted">È un segreto: non dirlo a nessuno</p>
       <div className="row wrap center" style={{ gap: 8 }}>
         <Link href={`/famiglia/${r?.id}`} className="btn primary">Guarda la sua wishlist</Link>
         <Link href="/santa-mail?tab=giftee" className="btn ghost">Scrivi in Santa Mail</Link>

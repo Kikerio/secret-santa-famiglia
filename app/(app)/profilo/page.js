@@ -35,7 +35,7 @@ export default function Profile() {
     if (pw.length < 6) return toast('Almeno 6 caratteri');
     if (pw !== pw2) return toast('Le password non coincidono');
     const { error } = await getSupabase().auth.updateUser({ password: pw });
-    if (error) toast('Cambio password non riuscito'); else { toast('Password aggiornata 🔐'); setPw(''); setPw2(''); }
+    if (error) toast('Cambio password non riuscito'); else { toast('Password aggiornata'); setPw(''); setPw2(''); }
   }
 
   return (
@@ -66,13 +66,13 @@ export default function Profile() {
       </form>
 
       <nav className="glass card sm list" aria-label="Altro">
-        <Link href="/installa" className="list-row"><GlassIcon name="phone" tone="ice" size={36} /><span className="grow">Installa su iPhone</span><Ico.chevron className="chev" /></Link>
+        <Link href="/installa" className="list-row"><GlassIcon name="phone" tone="ice" size={36} /><span className="grow">Icona sul telefono (facoltativo)</span><Ico.chevron className="chev" /></Link>
         {profile.is_admin && <Link href="/admin" className="list-row"><GlassIcon name="shield" tone="red" size={36} /><span className="grow">Pannello organizzatore</span><Ico.chevron className="chev" /></Link>}
         <button className="list-row" onClick={async () => { await signOut(); router.replace('/login'); }}>
           <GlassIcon name="logout" tone="ink" size={36} /><span className="grow">Esci</span>
         </button>
       </nav>
-      <p className="tiny center">{profile.participates ? '🎄 Partecipi all’estrazione di quest’anno' : 'Quest’anno non partecipi all’estrazione'}</p>
+      <p className="tiny center">{profile.participates ? 'Partecipi all’estrazione di quest’anno' : 'Quest’anno non partecipi all’estrazione'}</p>
     </div>
   );
 }

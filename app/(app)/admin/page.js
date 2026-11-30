@@ -72,7 +72,7 @@ export default function Admin() {
   }
   async function doReset(e) {
     e.preventDefault();
-    try { await api('/api/admin/reset-password', { method: 'POST', body: { user_id: resetFor.id, password: newPw } }); toast(`Password di ${resetFor.display_name} reimpostata 🔐`); setResetFor(null); setNewPw(''); }
+    try { await api('/api/admin/reset-password', { method: 'POST', body: { user_id: resetFor.id, password: newPw } }); toast(`Password di ${resetFor.display_name} reimpostata`); setResetFor(null); setNewPw(''); }
     catch (err) { toast(err.message); }
   }
   async function runDraw() {
@@ -81,7 +81,7 @@ export default function Admin() {
       const r = await api('/api/admin/draw', { method: 'POST' });
       setConfirm(false);
       celebrate();
-      toast(`Estrazione completata per ${r.count} persone 🎉`);
+      toast(`Estrazione completata per ${r.count} persone`);
       load(); refresh();
     } catch (err) { setDrawErr(err.message); } finally { setDrawing(false); }
   }
@@ -90,7 +90,7 @@ export default function Admin() {
     <div className="stack">
       <div className="row">
         <Link href="/profilo" className="btn ghost icon" aria-label="Torna al profilo"><Ico.back width={22} height={22} /></Link>
-        <div className="grow"><h1 style={{ fontSize: 25 }}>Pannello organizzatore</h1><p className="small muted">Solo tu lo vedi 🎩</p></div>
+        <div className="grow"><h1 style={{ fontSize: 25 }}>Pannello organizzatore</h1><p className="small muted">Solo tu lo vedi</p></div>
       </div>
 
       {/* Estrazione */}
@@ -99,7 +99,7 @@ export default function Admin() {
         {data.event?.drawn_at ? (
           <div className="ok-box">✓ Fatta {dateLong(data.event.drawn_at)} · {data.drawCount} abbinamenti · {data.scratched} hanno già grattato</div>
         ) : <p className="small muted">Non ancora fatta. Partecipanti attivi: <b className="num">{participants.length}</b>.</p>}
-        <p className="tiny">🔒 Gli abbinamenti sono cifrati: nemmeno tu puoi vederli prima dello Svelamento.</p>
+        <p className="tiny">Gli abbinamenti sono cifrati: nemmeno tu puoi vederli prima dello Svelamento.</p>
         {revealPassed ? <p className="small muted">Lo svelamento è già avvenuto: l’estrazione è chiusa.</p> : (
           <SlideToConfirm label={data.event?.drawn_at ? 'Scorri per ripetere' : 'Scorri per estrarre'} onConfirm={() => { setDrawErr(''); setConfirm(true); }} disabled={participants.length < 3} />
         )}
@@ -153,7 +153,7 @@ export default function Admin() {
               <span className="tiny">Partecipa</span>
               <Switch checked={m.participates} onChange={(v) => setPart(m, v)} label={`${m.display_name} partecipa`} />
               <div className="row" style={{ width: '100%', paddingLeft: 52, gap: 6 }}>
-                <button className="btn ghost sm" onClick={() => { setResetFor(m); setNewPw(''); }}>🔑 Reimposta password</button>
+                <button className="btn ghost sm" onClick={() => { setResetFor(m); setNewPw(''); }}>Reimposta password</button>
                 {m.id !== profile.id && <button className="btn ghost sm" onClick={() => setRole(m, !m.is_admin)}>{m.is_admin ? 'Togli organizzatore' : 'Rendi organizzatore'}</button>}
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function Admin() {
           {data.event?.drawn_at && <div className="error-box">Attenzione: ripetendo, l’estrazione attuale e tutte le chat Santa Mail di quest’anno verranno cancellate.</div>}
           <p className="small muted">Tutti riceveranno una notifica (senza nomi). Nessuno, nemmeno tu, vedrà gli abbinamenti degli altri.</p>
           {drawErr && <div className="error-box" role="alert">{drawErr}</div>}
-          <button className="btn primary block" onClick={runDraw} disabled={drawing}>{drawing ? 'Estrazione in corso…' : '🎲 Sì, estrai ora'}</button>
+          <button className="btn primary block" onClick={runDraw} disabled={drawing}>{drawing ? 'Estrazione in corso…' : 'Sì, estrai ora'}</button>
           <button className="btn ghost block" onClick={() => setConfirm(false)} disabled={drawing}>Annulla</button>
         </div>
       </Sheet>

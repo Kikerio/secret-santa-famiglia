@@ -25,7 +25,7 @@ export default function Login() {
     const u = username.trim().toLowerCase();
     const { error } = await getSupabase().auth.signInWithPassword({ email: `${u}@${DOMAIN}`, password });
     setBusy(false);
-    if (error) setErr('Nome utente o password non corretti. Se l’hai dimenticata, chiedi all’organizzatore 🎅');
+    if (error) setErr('Nome utente o password non corretti. Se l’hai dimenticata, chiedi all’organizzatore.');
     else router.replace('/home');
   }
 
@@ -34,7 +34,7 @@ export default function Login() {
       <div className="hero">
         <GiftHero />
         <h1>Secret Santa</h1>
-        <p>Bentornato in famiglia! Accedi per scoprire chi hai pescato 🎄</p>
+        <p>Bentornato in famiglia! Accedi per scoprire chi hai pescato.</p>
       </div>
       <form className="glass card stack" onSubmit={submit}>
         <div className="field">
@@ -52,7 +52,7 @@ export default function Login() {
       <div className="center row" style={{ flexDirection: 'column', gap: 4 }}>
         <span className="muted small">Prima volta qui?</span>
         <Link href="/registrati" className="btn ghost block">Crea il tuo account</Link>
-        <Link href="/installa" className="link-btn">Come installare l’app su iPhone</Link>
+        <Link href="/installa" className="link-btn">Aggiungi l’icona al telefono (facoltativo)</Link>
       </div>
     </div>
   );

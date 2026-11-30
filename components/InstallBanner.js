@@ -16,10 +16,10 @@ export default function InstallBanner() {
     <div className="glass strong install-banner" role="region" aria-label="Installa l’app">
       <GlassIcon name="phone" tone="ice" />
       <div className="grow">
-        <b style={{ fontSize: 15 }}>Mettila sulla schermata Home</b>
-        <div className="small muted">Si apre come un’app e ricevi le notifiche.</div>
+        <b style={{ fontSize: 15 }}>Icona sulla schermata Home</b>
+        <div className="small muted">Facoltativo: funziona anche dal browser.</div>
       </div>
-      <Link href="/installa" className="btn primary sm">Come</Link>
+      <Link href="/installa" className="btn ghost sm">Come</Link>
       <button className="btn icon" style={{ background: 'transparent' }} aria-label="Chiudi avviso"
         onClick={() => { try { localStorage.setItem('ss-install-dismissed', '1'); } catch {} setShow(false); }}>
         <Ico.x width={18} height={18} />

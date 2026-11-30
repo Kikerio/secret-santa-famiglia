@@ -23,18 +23,18 @@ export default function Family() {
 
   return (
     <div className="stack">
-      <div className="page-head"><div><h1>Famiglia</h1><p className="sub">Sbircia le liste e prenota un regalo 👀</p></div></div>
+      <div className="page-head"><div><h1>Famiglia</h1><p className="sub">Sbircia le liste e prenota un regalo</p></div></div>
       {!rows ? <Spinner /> : rows.length === 0 ? (
         <div className="glass card muted">Nessun altro familiare registrato per ora. Condividi il link dell’app e il codice famiglia!</div>
       ) : (
-        <ul className="stack cascade" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 10 }}>
+        <ul className="glass group">
           {rows.map((m) => (
             <li key={m.id}>
-              <Link href={`/famiglia/${m.id}`} className="glass member">
+              <Link href={`/famiglia/${m.id}`} className="member">
                 <Avatar src={m.avatar_url} name={m.display_name} size={48} />
                 <div className="grow">
                   <b>{m.display_name}</b>
-                  <div className="small muted">{m.n === 0 ? 'Lista ancora vuota' : `${m.n} ${m.n === 1 ? 'desiderio' : 'desideri'}`}{m.top ? ' · ⭐ top' : ''}</div>
+                  <div className="small muted">{m.n === 0 ? 'Lista ancora vuota' : `${m.n} ${m.n === 1 ? 'desiderio' : 'desideri'}`}{m.top ? ' · top' : ''}</div>
                 </div>
                 {m.n > 0 ? <span className="badge green">Pronta</span> : <span className="badge ice">In attesa</span>}
                 <Ico.chevron className="chev" />

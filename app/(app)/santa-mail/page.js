@@ -62,7 +62,7 @@ function SantaMail() {
 
   return (
     <div className="stack">
-      <div className="page-head"><div><h1>Santa Mail 💌</h1><p className="sub">Chat anonima con bolle di neve</p></div></div>
+      <div className="page-head"><div><h1>Santa Mail</h1><p className="sub">Messaggi anonimi</p></div></div>
       <div className="segmented" role="tablist" aria-label="Conversazioni">
         <button role="tab" aria-selected={tab === 'giftee'} onClick={() => setTab('giftee')}>A chi faccio il regalo</button>
         <button role="tab" aria-selected={tab === 'santa'} onClick={() => setTab('santa')}>Il mio Babbo Natale</button>
@@ -80,7 +80,7 @@ function SantaMail() {
             {tab === 'giftee' ? (
               <>
                 <Avatar src={draw.receiver?.avatar_url} name={draw.receiver?.display_name} size={44} />
-                <div className="grow"><b>{draw.receiver?.display_name}</b><div className="tiny">Ti vede come “Il tuo Babbo Natale Segreto” 🎅</div></div>
+                <div className="grow"><b>{draw.receiver?.display_name}</b><div className="tiny">Ti vede come “Il tuo Babbo Natale Segreto”</div></div>
               </>
             ) : (
               <>
@@ -93,7 +93,7 @@ function SantaMail() {
           <div className="chat" role="log" aria-live="polite" aria-label="Messaggi">
             {!msgs ? <Spinner /> : msgs.length === 0 ? (
               <p className="small muted center" style={{ padding: '24px 12px' }}>
-                {tab === 'giftee' ? 'Scrivi un messaggio misterioso: chiedi la taglia o un colore preferito 😉' : 'Nessun messaggio dal tuo Babbo Natale per ora.'}
+                {tab === 'giftee' ? 'Scrivi un messaggio misterioso: chiedi la taglia o un colore preferito' : 'Nessun messaggio dal tuo Babbo Natale per ora.'}
               </p>
             ) : msgs.map((m) => {
               const me = m.sender_role === myRole;

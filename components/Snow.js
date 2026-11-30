@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 /** Neve leggera di sfondo (solo CSS, disattivata con prefers-reduced-motion). */
-export default function Snow({ count = 22 }) {
+export default function Snow({ count = 14 }) {
   const [flakes, setFlakes] = useState([]);
   useEffect(() => {
     setFlakes(Array.from({ length: count }, (_, i) => ({

@@ -1,4 +1,4 @@
-// Iconografia: glifi lineari + squircle "Apple Glass".
+// Iconografia: glifi lineari originali + riquadri a colore pieno.
 const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
 
 export const Ico = {
@@ -45,7 +45,7 @@ export const Ico = {
   compass: (p) => (<svg viewBox="0 0 24 24" {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>),
 };
 
-/** Squircle in vetro colorato con riflesso speculare. */
+/** Riquadro arrotondato a colore pieno. */
 export function GlassIcon({ name, tone = 'red', size = 44, label, className = '' }) {
   const G = Ico[name] || Ico.gift;
   return (

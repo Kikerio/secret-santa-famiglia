@@ -98,8 +98,8 @@ function Cropper({ image, onCancel, onDone }) {
           <span className="label">Zoom</span>
           <input className="range" type="range" min="1" max="3" step="0.01" value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="Zoom foto" />
         </label>
-        <p className="tiny center">Trascina con il dito per centrare il viso.</p>
-        <button type="button" className="btn primary block" onClick={done}><Ico.check width={20} height={20} /> Usa questa foto</button>
+        <p className="tiny center">Trascina la foto per centrare il viso.</p>
+        <div className="sheet-actions"><button type="button" className="btn primary block" onClick={done}><Ico.check width={20} height={20} /> Usa questa foto</button></div>
       </div>
     </Sheet>
   );

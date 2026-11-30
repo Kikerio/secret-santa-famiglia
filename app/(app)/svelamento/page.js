@@ -21,12 +21,12 @@ export default function Reveal() {
       </div>
       {!data ? <Spinner /> : data.status === 'open' ? (
         <>
-          <div className="hero" style={{ margin: '0 0 6px' }}><GiftHero style={{ width: 120, height: 120 }} /><p>Ecco chi ha pescato chi! 🎉</p></div>
+          <div className="hero" style={{ margin: '0 0 6px' }}><GiftHero style={{ width: 120, height: 120 }} /><p>Ecco chi ha pescato chi!</p></div>
           {data.chains.map((chain, ci) => (
             <ol key={ci} className="glass card chain cascade" aria-label={`Catena ${ci + 1}`} style={{ listStyle: 'none', margin: 0 }}>
               {[...chain, chain[0]].map((p, i) => (
                 <li key={i} style={{ width: '100%' }}>
-                  {i > 0 && <div className="chain-arrow center row" aria-hidden="true">↓ 🎁</div>}
+                  {i > 0 && <div className="chain-arrow center row" aria-hidden="true">↓</div>}
                   <div className="chain-node">
                     <Avatar src={p.avatar_url} name={p.display_name} size={46} />
                     <b className="grow">{p.display_name}</b>

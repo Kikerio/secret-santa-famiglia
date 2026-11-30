@@ -27,13 +27,13 @@ export default function InstallGuide() {
       <div className="stack">
         <div className="row">
           <Link href="/" className="btn ghost icon" aria-label="Indietro"><Ico.back width={22} height={22} /></Link>
-          <h1 style={{ fontSize: 25 }}>Installa su iPhone</h1>
+          <h1 style={{ fontSize: 25 }}>Icona sul telefono</h1>
         </div>
 
         {standalone ? (
           <div className="ok-box">✓ Stai già usando l’app dalla schermata Home. Perfetto!</div>
         ) : (
-          <p className="muted">In 30 secondi l’app finisce sulla schermata Home, si apre a tutto schermo e può mandarti le notifiche. 🎄</p>
+          <p className="muted">È facoltativo: puoi usare tutto direttamente dal browser. Se vuoi l’icona sulla schermata Home e le notifiche su iPhone, segui questi passi.</p>
         )}
 
         {inApp && (
@@ -63,7 +63,7 @@ export default function InstallGuide() {
             <Mock icon={null} trailing={<span className="tgl" />}>Apri come app web</Mock>
           </Step>
           <Step n={5} title="Tocca “Aggiungi”">
-            <p className="small muted">In alto a destra. Fatto! Ora apri l’app dall’icona del pacco regalo 🎁</p>
+            <p className="small muted">In alto a destra. Fatto! Ora apri l’app dall’icona del pacco regalo.</p>
             <span className="row mt-8" aria-hidden="true">
               <img src="/icons/apple-touch-icon.png" alt="" width="60" height="60" style={{ borderRadius: 14, boxShadow: '0 4px 12px rgba(0,0,0,.15)' }} />
               <span className="small" style={{ fontWeight: 600 }}>Secret Santa</span>
@@ -84,7 +84,7 @@ export default function InstallGuide() {
             <li>Usa Safari: da Chrome o altre app su iPhone le notifiche non funzionano.</li>
           </ul>
         </div>
-        <Link href="/" className="btn primary block">Ho fatto, torna all’app</Link>
+        <Link href="/" className="btn primary block">Torna all’app</Link>
       </div>
     </main>
   );

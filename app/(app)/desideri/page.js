@@ -28,7 +28,7 @@ export default function MyWishlist() {
       : sb.from('wishlist_items').insert({ ...values, owner_id: profile.id });
     const { error } = await q;
     if (error) throw new Error('Salvataggio non riuscito');
-    toast('Desiderio salvato 🎁');
+    toast('Desiderio salvato');
     load();
   }
   async function remove(item) {
@@ -44,12 +44,12 @@ export default function MyWishlist() {
   return (
     <div className="stack">
       <div className="page-head">
-        <div><h1>I miei desideri</h1><p className="sub">Aiuta il tuo Babbo Natale Segreto ✨</p></div>
+        <div><h1>I miei desideri</h1><p className="sub">Aiuta il tuo Babbo Natale Segreto</p></div>
         {tab === 'list' && <button className="btn primary icon" onClick={() => setEditing('new')} aria-label="Aggiungi desiderio"><Ico.plus width={24} height={24} /></button>}
       </div>
       <div className="segmented" role="tablist" aria-label="Sezioni">
-        <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>🎁 Wishlist</button>
-        <button role="tab" aria-selected={tab === 'id'} onClick={() => setTab('id')}>🪪 Identikit</button>
+        <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>Wishlist</button>
+        <button role="tab" aria-selected={tab === 'id'} onClick={() => setTab('id')}>Identikit</button>
       </div>
 
       {tab === 'list' ? (
@@ -74,7 +74,7 @@ export default function MyWishlist() {
                   <button className="star-toggle" onClick={() => remove(it)} aria-label={`Elimina ${it.title}`}><Ico.trash style={{ color: 'var(--berry-deep)' }} /></button>
                 </>} />
               )} />
-              <p className="tiny center mt-8">🤫 Non vedrai mai chi ha scelto i tuoi regali: la sorpresa è garantita.</p>
+              <p className="tiny center mt-8">Non vedrai mai chi ha scelto i tuoi regali: la sorpresa è garantita.</p>
             </>
           )}
         </>

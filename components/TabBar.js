@@ -20,7 +20,7 @@ export default function TabBar() {
         const I = Ico[t.icon];
         return (
           <Link key={t.href} href={t.href} className="tab" aria-current={active ? 'page' : undefined}>
-            <I strokeWidth={active ? 2.4 : 2} />
+            <I strokeWidth={active ? 2.2 : 1.8} />
             <span>{t.label}</span>
           </Link>
         );

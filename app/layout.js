@@ -1,8 +1,9 @@
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
 import { ToastProvider } from '@/components/UI';
-import Snow from '@/components/Snow';
 import SWRegister from '@/components/SWRegister';
+import Snow from '@/components/Snow';
+import ViewportFix from '@/components/ViewportFix';
 
 export const metadata = {
   title: 'Secret Santa di Famiglia',
@@ -22,7 +23,8 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#F7F3EC',
+  interactiveWidget: 'resizes-content',
+  themeColor: '#F5F1EC',
 };
 
 export default function RootLayout({ children }) {
@@ -30,6 +32,7 @@ export default function RootLayout({ children }) {
     <html lang="it">
       <body>
         <Snow />
+        <ViewportFix />
         <ToastProvider>
           <AuthProvider>{children}</AuthProvider>
         </ToastProvider>

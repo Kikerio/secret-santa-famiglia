@@ -42,7 +42,7 @@ export default function NotificationsCard() {
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
       await api('/api/push/subscribe', { method: 'POST', body: { subscription: sub.toJSON() } });
       setState('on');
-      toast('Notifiche attive! Ti abbiamo mandato una notifica di prova 🔔');
+      toast('Notifiche attive! Ti abbiamo mandato una notifica di prova');
     } catch (e) { toast(e.message || 'Attivazione non riuscita'); }
     finally { setBusy(false); }
   }
@@ -65,13 +65,13 @@ export default function NotificationsCard() {
       {state === 'loading' && <p className="small muted">Controllo…</p>}
       {state === 'need-install' && (
         <>
-          <p className="small">Su iPhone le notifiche funzionano solo se apri l’app <b>dall’icona sulla schermata Home</b> (iOS 16.4 o successivo).</p>
-          <Link href="/installa" className="btn primary block">Guida all’installazione</Link>
+          <p className="small">L’app funziona benissimo dal browser. Solo per le notifiche su iPhone serve <b>aggiungerla alla schermata Home</b> (facoltativo).</p>
+          <Link href="/installa" className="btn ghost block">Guida all’installazione</Link>
         </>
       )}
       {state === 'unsupported' && <p className="small muted">Questo browser non supporta le notifiche push.</p>}
       {state === 'denied' && <p className="small">Hai bloccato le notifiche. Per riattivarle: <b>Impostazioni › Notifiche › Secret Santa</b> e attiva “Consenti notifiche”.</p>}
-      {state === 'off' && <button className="btn primary block" onClick={enable} disabled={busy}>{busy ? 'Attivazione…' : '🔔 Attiva notifiche'}</button>}
+      {state === 'off' && <button className="btn primary block" onClick={enable} disabled={busy}>{busy ? 'Attivazione…' : 'Attiva notifiche'}</button>}
       {state === 'on' && (
         <div className="row between">
           <span className="badge green">✓ Attive su questo dispositivo</span>

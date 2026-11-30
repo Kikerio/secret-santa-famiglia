@@ -71,7 +71,7 @@ export default function Register() {
           <input id="fc" className="input" value={f.family_code} onChange={set('family_code')} autoCapitalize="characters" autoCorrect="off" required placeholder="Te lo dà l’organizzatore" />
         </div>
         {err && <div className="error-box" role="alert">{err}</div>}
-        <button className="btn primary block" disabled={busy}>{busy ? 'Creazione account…' : 'Crea account 🎁'}</button>
+        <button className="btn primary block" disabled={busy}>{busy ? 'Creazione account…' : 'Crea account'}</button>
       </form>
     </div>
   );

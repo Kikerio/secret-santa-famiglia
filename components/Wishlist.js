@@ -50,7 +50,7 @@ export function BandFilter({ value, onChange, budget }) {
       <button className="pill plain" aria-pressed={value === 'all'} onClick={() => onChange('all')}>Tutti</button>
       {PRICE_BANDS.map((b) => (
         <button key={b.id} className="pill plain" aria-pressed={value === b.id} onClick={() => onChange(b.id)}>
-          {b.label}{b.id === ss ? ' 🎅' : ''}
+          {b.label}{b.id === ss ? '' : ''}
         </button>
       ))}
     </div>
@@ -65,7 +65,7 @@ export function ItemsByBand({ items, filter, budget, render }) {
     <section key={g.id} aria-labelledby={`band-${g.id}`}>
       <div className="group-head">
         <h3 id={`band-${g.id}`}>{g.label}</h3>
-        {g.id === ss && <span className="badge gold">🎅 Fascia Secret Santa</span>}
+        {g.id === ss && <span className="badge gold">Fascia Secret Santa</span>}
       </div>
       <div className="items cascade">{g.items.map(render)}</div>
     </section>
@@ -133,7 +133,7 @@ export function ItemForm({ open, onClose, initial, onSave }) {
         ...s, url: r.url || link.trim(), title: r.title || s.title, image_url: r.image_url || s.image_url,
         store: r.store || s.store, price_chf: r.price_chf ?? s.price_chf,
       }));
-      setNote(r.ok ? 'Trovato! Controlla i dati e salva ✨' : 'Questo negozio non si lascia leggere 🙈 Completa i campi qui sotto a mano.');
+      setNote(r.ok ? 'Trovato! Controlla i dati e salva' : 'Questo negozio non si lascia leggere. Completa i campi qui sotto a mano.');
       setManual(true);
       vibrate(8);
     } catch (e) {
@@ -163,8 +163,9 @@ export function ItemForm({ open, onClose, initial, onSave }) {
         {!initial && (
           <div className="glass card sm stack" style={{ gap: 8 }}>
             <label className="label" htmlFor="lnk">Incolla il link del prodotto</label>
-            <div className="row">
-              <input id="lnk" className="input grow" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.galaxus.ch/…" />
+            <div className="row wrap">
+              <input id="lnk" className="input grow" inputMode="url" enterKeyHint="go" autoCapitalize="none" autoCorrect="off" value={link}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fetchMeta(); } }} onChange={(e) => setLink(e.target.value)} placeholder="https://www.galaxus.ch/…" />
               <button type="button" className="btn primary sm" onClick={fetchMeta} disabled={loading || !link.trim()}>{loading ? '…' : 'Compila'}</button>
             </div>
             {note && <p className="small" role="status" style={{ fontWeight: 600 }}>{note}</p>}
@@ -186,7 +187,9 @@ export function ItemForm({ open, onClose, initial, onSave }) {
               <span className="row"><Ico.starFill width={22} height={22} style={{ color: 'var(--gold)' }} /><b>Desiderio top</b></span>
               <Switch checked={f.is_top} onChange={(v) => setF((s) => ({ ...s, is_top: v }))} label="Desiderio top" />
             </div>
-            <button className="btn primary block" disabled={busy || !f.title.trim()}>{busy ? 'Salvataggio…' : 'Salva desiderio'}</button>
+            <div className="sheet-actions">
+              <button className="btn primary block" disabled={busy || !f.title.trim()}>{busy ? 'Salvataggio…' : 'Salva desiderio'}</button>
+            </div>
           </>
         )}
       </form>

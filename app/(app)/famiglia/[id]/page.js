@@ -63,7 +63,7 @@ export default function MemberWishlist() {
     if (error) toast(error.code === '23505' ? 'Ops, qualcuno l’ha appena preso!' : 'Non riuscito, riprova');
     else {
       vibrate(10);
-      toast({ reserve: 'Opzionato! Solo tu lo sai 🤫', purchase: 'Segnato come acquistato ✅', unpurchase: 'Tornato a “opzionato”', cancel: 'Prenotazione annullata' }[action]);
+      toast({ reserve: 'Opzionato! Solo tu lo sai', purchase: 'Segnato come acquistato', unpurchase: 'Tornato a “opzionato”', cancel: 'Prenotazione annullata' }[action]);
     }
     loadClaims(items.map((x) => x.id));
   }
@@ -73,7 +73,7 @@ export default function MemberWishlist() {
   function claimUI(item) {
     const c = claims[item.id];
     const busy = busyId === item.id;
-    if (!c) return { actions: <button className="btn primary claim-btn" disabled={busy} onClick={() => act(item, 'reserve')}>🎁 Lo prendo io</button> };
+    if (!c) return { actions: <button className="btn primary claim-btn" disabled={busy} onClick={() => act(item, 'reserve')}>Lo prendo io</button> };
     const mine = c.claimer_id === profile.id;
     if (c.status === 'reserved') {
       return mine
@@ -95,8 +95,8 @@ export default function MemberWishlist() {
         <div className="grow"><h1 style={{ fontSize: 24 }}>{member.display_name}</h1><p className="small muted">La sua lista dei desideri</p></div>
       </div>
       <div className="segmented" role="tablist" aria-label="Sezioni">
-        <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>🎁 Wishlist</button>
-        <button role="tab" aria-selected={tab === 'id'} onClick={() => setTab('id')}>🪪 Identikit</button>
+        <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>Wishlist</button>
+        <button role="tab" aria-selected={tab === 'id'} onClick={() => setTab('id')}>Identikit</button>
       </div>
       {tab === 'id' ? (
         <div className="glass card"><IdentikitView details={details} /></div>
@@ -113,7 +113,7 @@ export default function MemberWishlist() {
             const u = claimUI(it);
             return <ItemCard key={it.id} item={it} badge={u.badge} dim={u.dim} actions={u.actions} />;
           }} />
-          <p className="tiny center mt-8">🔒 {member.display_name} non vede mai le prenotazioni sulla sua lista.</p>
+          <p className="tiny center mt-8">{member.display_name} non vede mai le prenotazioni sulla sua lista.</p>
         </>
       )}
     </div>

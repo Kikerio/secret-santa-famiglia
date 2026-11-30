@@ -20,14 +20,20 @@
 - Ogni modifica va in un nuovo file numerato: `supabase/002_descrizione.sql`, `003_...`.
 - `supabase/900_test_privacy.sql` va rieseguito dopo ogni modifica alle policy.
 
-## Design system "Apple Festive Glass"
-- Zero dark mode. Sfondo `--snow #F7F3EC` + aloni radiali (bacca, abete, oro, ghiaccio).
-- Vetro: classi `.glass` / `.glass.strong`; raggi 22–28px; bottoni a pillola.
-- Accenti: `--berry #E0312B` (azioni), `--fir #1F8A55` (acquistato), `--gold #D9A13B` (top / lamina).
-- Icone: componente `GlassIcon` (squircle). Illustrazioni: `components/Illustrations.js` (SVG).
-- Prezzi e countdown sempre con classe `.price` / `.num` (tabular-nums) e formato `chf()` → `CHF 45.–`.
-- Touch target ≥ 44×44 px, `aria-label` sui bottoni a icona, rispettare `prefers-reduced-motion`.
-- Microcopy in italiano, caldo e conciso, emoji con misura.
+## Design system "Natale elegante in vetro"
+- Zero dark mode. Sfondo `--snow` con luci soffuse e neve leggera. Rosso profondo `--berry`, verde abete `--fir`, oro tenue `--gold`.
+- Vetro su barre, fogli, card in evidenza e pulsanti flottanti. Testo base 18px, secondario ≥ 14px, contrasto AA.
+- Nessun logo, icona o immagine di Apple.
+- Rispettare `prefers-reduced-motion`, `prefers-reduced-transparency`, `prefers-contrast`.
+
+## Web prima di tutto
+- Si usa dal browser (Safari e Chrome, telefono e computer). Niente App Store. L'installazione sulla Home è sempre facoltativa.
+
+## Niente di coperto (regola inviolabile)
+- Fogli e finestre si agganciano a `document.body` (vedi `Sheet`).
+- Il pulsante principale di un foglio sta in `.sheet-actions`.
+- Rispettare aree sicure, tastiera (`ViewportFix`: `--kb`, `--vvh`, `.kb-open`) e spazio in fondo alla pagina.
+- Prezzi con `chf()`, touch target ≥ 44×44 px, `aria-label` sui bottoni a icona.
 
 ## Convenzioni
 - Pagine utente in `app/(app)/…` (protette + tab bar); accesso in `app/(auth)/…`.
