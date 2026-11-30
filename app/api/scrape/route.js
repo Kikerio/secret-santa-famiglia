@@ -17,6 +17,9 @@ export async function POST(req) {
   const u = parseHttpUrl(found);
   if (!u) return json({ ok: false, invalid: true, message: 'Questo non sembra un link. Copialo di nuovo dal negozio.' });
 
+  if (/(^|\.)google\.[a-z.]+$/i.test(u.hostname) && /^\/(search|shopping)/.test(u.pathname))
+    return json({ ok: false, invalid: true, message: 'Questo è un link di Google. Apri il regalo nel sito del negozio e copia quel link.' });
+
   const fallback = { ok: false, blocked: true, url: u.toString(), store: storeFromHost(u.hostname), title: titleFromUrl(u), image_url: null, price_chf: null };
   if (/(^|\.)(amazon\.[a-z.]+|amzn\.[a-z]+)$/i.test(u.hostname)) return json(fallback);
   try {

@@ -5,7 +5,7 @@ import { getSupabase } from '@/lib/supabaseClient';
 import { Spinner, useToast } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { Gingerbread } from '@/components/Illustrations';
-import { ShopSearch, BandFilter, ItemsByBand, ItemCard, DETAIL_FIELDS } from '@/components/Wishlist';
+import { BandFilter, ItemsByBand, ItemCard, DETAIL_FIELDS } from '@/components/Wishlist';
 import ItemForm from '@/components/ItemForm';
 import CashSettings from '@/components/CashSettings';
 
@@ -66,13 +66,12 @@ export default function MyWishlist() {
       {tab === 'list' ? (
         <>
           <button type="button" className="btn primary add-wish" onClick={() => setEditing('new')}><Ico.plus width={22} height={22} /> Aggiungi desiderio</button>
-          <ShopSearch />
           {cashReady && <CashSettings userId={profile.id} cash={cash} onChange={load} />}
           {!items ? <Spinner /> : items.length === 0 ? (
             <div className="glass card empty">
               <Gingerbread style={{ width: 120, height: 120 }} />
               <h2>La tua lista è vuota</h2>
-              <p className="small muted">Cerca un regalo, incolla un link o scrivi un’idea: chi ti ha pescato ti ringrazierà!</p>
+              <p className="small muted">Tocca “Aggiungi desiderio”: cerca nei negozi, incolla un link o scrivi un’idea. Chi ti ha pescato ti ringrazierà!</p>
             </div>
           ) : (
             <>

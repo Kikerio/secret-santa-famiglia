@@ -92,15 +92,11 @@ Copia `.env.example` in `.env.local` (per il locale) e compila. Le stesse variab
 | `VAPID_PRIVATE_KEY` | Vedi sotto | **NO** |
 | `VAPID_SUBJECT` | `mailto:` + la tua email | — |
 | `CRON_SECRET` | Stringa casuale (Vercel la usa per chiamare il cron) | **NO** |
-| `SERPAPI_KEY` | Facoltativa: attiva la ricerca regali (vedi 3.1) | **NO** |
 
-### 3.1 Ricerca regali (SerpApi)
-1. Registrati su https://serpapi.com (piano **Free**: 250 ricerche al mese, 50 all'ora; verificato il 30.11.2026).
-2. Copia la **API Key** dalla pagina del tuo account.
-3. Vercel → progetto → **Settings → Environment Variables** → nome `SERPAPI_KEY`, incolla il valore → **Save**.
-4. **Deployments → … → Redeploy**.
+### 3.1 Ricerca regali (gratuita, senza chiavi)
+In **Aggiungi desiderio** si scrive cosa si cerca, si tocca un negozio (si apre il suo sito), si copia il link del regalo e si tocca **Incolla il link**: l'app compila nome, foto, prezzo in CHF e negozio. Se il negozio non si lascia leggere, il nome viene ricavato dal link e il resto si completa a mano (foto con uno screenshot → **Cambia foto**).
 
-Ogni ricerca ne consuma 1 e la scelta di un prodotto 1 in più (circa 125 regali al mese). Senza chiave resta attiva l'aggiunta con link o a mano. La chiave è usata solo dal server.
+Non servono servizi esterni, account o chiavi, e non c'è nulla da pagare. Gli indirizzi di ricerca dei negozi sono in `lib/shops.js` (verificati il 30.11.2026).
 
 **Generare le chiavi delle notifiche (VAPID):**
 ```bash
@@ -120,6 +116,7 @@ Oppure usa un generatore di password (40+ caratteri).
 
 ### Opzione A — dal sito (senza terminale)
 1. GitHub → **New repository** → nome `secret-santa-famiglia` → **Private** → Create.
+   Attenzione: con Vercel gratuito, un repository privato pubblica solo i commit firmati dal proprietario dell'account (https://vercel.com/docs/deployments/troubleshoot-project-collaboration).
 2. Clicca **"uploading an existing file"** e trascina **tutto il contenuto** della cartella del progetto **tranne** `node_modules` e `.next` (se presenti).
 3. **Commit changes**.
 
@@ -233,9 +230,19 @@ Risultato atteso: `✅ TUTTI I TEST DI PRIVACY SUPERATI`. Alla fine fa `ROLLBACK
 | Le notifiche non arrivano su iPhone | Serve iOS 16.4+, app aperta **dall'icona** in Home, notifiche attivate dal Profilo; controlla le chiavi VAPID |
 | "DRAW_SECRET mancante" | Aggiungi la variabile su Vercel. Se la cambi dopo l'estrazione, ripeti l'estrazione |
 | La foto profilo non si carica | Il bucket `avatars` deve esistere ed essere pubblico (Storage) |
-| La ricerca dice "non è ancora attiva" | Manca `SERPAPI_KEY` su Vercel → aggiungila e fai **Redeploy** |
 | Il link prodotto non si compila | Alcuni negozi bloccano la lettura: compila a mano, l'app lo propone in automatico |
 | Estrazione impossibile | Il messaggio dice chi è rimasto senza opzioni: disattiva una categoria di esclusione o aggiungi partecipanti |
+
+---
+
+## 12. Uso privato, privacy e legge (Svizzera)
+Questa nota riassume le regole su cui si basa l'app; non è una consulenza legale.
+- **Solo famiglia, senza scopi commerciali.** La legge sulla protezione dei dati non si applica ai dati trattati da una persona esclusivamente per uso personale (art. 2 cpv. 2 lett. a LPD). Non usare l'app per clienti o per Kika Events.
+- **Foto dei prodotti.** L'uso privato di un'opera nella cerchia di parenti e amici è consentito (art. 19 cpv. 1 lett. a LDA). Le foto restano nell'app di famiglia: non vanno ripubblicate.
+- **Negozi.** L'app legge una sola pagina, solo quando qualcuno incolla il suo link, e si presenta con il proprio nome. Niente raccolta automatica di cataloghi.
+- **Nessun tracciamento.** Niente pubblicità né statistiche; i motori di ricerca sono invitati a non indicizzare il sito.
+- **Chi entra.** Serve il codice famiglia: tenerlo privato e non scriverlo mai nel repository.
+- **Piani gratuiti.** Vercel Hobby è solo per uso personale non commerciale. Supabase Free può mettere in pausa un progetto poco usato dopo 7 giorni: arriva un'email di avviso e si riattiva con **Resume project** (il promemoria giornaliero fa qualche lettura per ridurre il rischio, senza garanzie).
 
 ---
 
@@ -245,7 +252,7 @@ app/
   (auth)/login, registrati        accesso
   (app)/home, desideri, famiglia, santa-mail, profilo, admin, svelamento, benvenuto
   installa/                       guida PWA iPhone
-  api/                            register, profile, draw, reveal, messages, search, scrape, image, relations, push, cron, admin/*
+  api/                            register, profile, draw, reveal, messages, scrape, image, relations, push, cron, admin/*
 components/                       UI, icone glass, illustrazioni SVG, gratta e vinci, slider…
 lib/                              server (service role), crypto, draw (backtracking), push, format
 public/                           manifest.json, sw.js, icons/

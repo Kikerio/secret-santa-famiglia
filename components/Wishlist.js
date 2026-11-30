@@ -4,35 +4,6 @@ import { Ico } from './Icons';
 import GiftImage from './GiftImage';
 import { chf, PRICE_BANDS, bandForBudget } from '@/lib/format';
 
-export const SHOPS = [
-  { id: 'galaxus', label: 'Galaxus', url: (q) => `https://www.galaxus.ch/it/search?q=${encodeURIComponent(q)}` },
-  { id: 'digitec', label: 'Digitec', url: (q) => `https://www.digitec.ch/it/search?q=${encodeURIComponent(q)}` },
-  { id: 'zalando', label: 'Zalando', url: (q) => `https://www.zalando.ch/catalog/?q=${encodeURIComponent(q)}` },
-  { id: 'manor', label: 'Manor', url: (q) => `https://www.manor.ch/it/search?q=${encodeURIComponent(q)}` },
-  { id: 'google', label: 'Google Shopping', url: (q) => `https://www.google.ch/search?tbm=shop&hl=it&q=${encodeURIComponent(q)}` },
-];
-
-export function ShopSearch() {
-  const [q, setQ] = useState('');
-  return (
-    <div className="glass card sm stack" style={{ gap: 10 }}>
-      <label className="field" htmlFor="shopq">
-        <span className="label">Cerca idee nei negozi svizzeri</span>
-        <div className="input-wrap">
-          <input id="shopq" className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="es. sciarpa in cashmere" enterKeyHint="search" />
-          <span className="eye btn icon" aria-hidden="true" style={{ pointerEvents: 'none' }}><Ico.search width={20} height={20} /></span>
-        </div>
-      </label>
-      <div className="shops">
-        {SHOPS.map((s) => (
-          <a key={s.id} className="pill plain" href={q.trim() ? s.url(q.trim()) : s.url('regalo natale')} target="_blank" rel="noopener noreferrer"
-            aria-label={`Cerca su ${s.label} (si apre in una nuova scheda)`}>{s.label}</a>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Raggruppa per fasce di prezzo. */
 export function groupItems(items) {
   return PRICE_BANDS.map((b) => ({

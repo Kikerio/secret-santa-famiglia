@@ -99,6 +99,12 @@ export default function Admin() {
         <div className="grow"><h1 style={{ fontSize: 25 }}>Pannello organizzatore</h1><p className="small muted">Solo tu lo vedi</p></div>
       </div>
 
+      {data.weakCode && (
+        <div className="error-box" role="alert">
+          Il codice famiglia è troppo facile da indovinare: chiunque potrebbe iscriversi. Cambialo su Vercel (variabile <b>FAMILY_CODE</b>, poi “Redeploy”) e controlla che in “Partecipanti” ci siano solo parenti.
+        </div>
+      )}
+
       {/* Estrazione */}
       <section className="glass card stack" aria-labelledby="draw-h">
         <div className="row"><GlassIcon name="gift" tone="red" /><h2 id="draw-h" className="grow">Estrazione</h2></div>

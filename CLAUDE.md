@@ -4,7 +4,7 @@
 - Next.js 16 (App Router, **JavaScript**, niente TypeScript), React 19
 - **CSS puro** con variabili in `app/globals.css` (niente Tailwind, niente CSS-in-JS)
 - Supabase: Auth, PostgreSQL + RLS, Storage (`avatars`, `gifts`), Realtime (`messages`)
-- `sharp` (foto), SerpApi (ricerca regali, `lib/serpapi.js`)
+- `sharp` (foto), ricerca regali nei negozi senza chiavi (`lib/shops.js`)
 - `web-push` (notifiche), `canvas-confetti` (celebrazioni)
 - Deploy: GitHub privato → Vercel (con Cron). **Mai GitHub Pages.**
 
@@ -18,7 +18,7 @@
 7. Le prenotazioni anonime non rivelano il nome: si leggono con la funzione `wishlist_claims` (niente Realtime su `claims`).
 8. `relationship_blocks` solo lato server.
 9. Il server scarica pagine e foto esterne **solo** con `safeGet` (`lib/safeFetch.js`); le foto si salvano con `lib/images.js`.
-10. `SERPAPI_KEY` solo sul server; non scrivere nei log l'indirizzo della richiesta.
+10. **Solo servizi gratuiti**: niente API a pagamento o con chiave per la ricerca. Si aprono i negozi in una nuova scheda; il server legge solo il link incollato, con un User-Agent che dice chi è.
 
 ## Database
 - `supabase/001_schema.sql` è già stato eseguito: **non modificarlo**.

@@ -11,6 +11,9 @@ export async function GET(req) {
   if (!secret || auth !== 'Bearer ' + secret) return fail('Non autorizzato', 401);
 
   const sb = adminClient();
+  // Una piccola attività quotidiana aiuta a non far andare in pausa il progetto Supabase gratuito.
+  await Promise.all(['profiles', 'events', 'wishlist_items', 'claims', 'messages'].map((t) =>
+    sb.from(t).select('*', { count: 'exact', head: true })));
   const ev = await activeEvent();
   const out = { reserved: 0, emptyWishlist: 0, dayBefore: 0 };
   const now = Date.now();

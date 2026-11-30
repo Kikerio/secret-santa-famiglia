@@ -4,7 +4,8 @@ import { Ico } from './Icons';
 import { Sheet, Switch, useToast } from './UI';
 import GiftImage from './GiftImage';
 import { api } from '@/lib/supabaseClient';
-import { chf, vibrate } from '@/lib/format';
+import { vibrate } from '@/lib/format';
+import { SHOPS, findLink } from '@/lib/shops';
 
 const EMPTY = { title: '', url: '', image_url: '', store: '', price_chf: '', notes: '', is_top: false };
 const STORED = '/storage/v1/object/public/gifts/';
@@ -29,25 +30,23 @@ function shrink(file) {
   });
 }
 
-/** Foglio "Aggiungi desiderio": ricerca, link, oppure scritto a mano. In modifica si apre sul modulo. */
+/** Foglio "Aggiungi desiderio": ricerca nei negozi + link incollato, oppure scritto a mano. In modifica si apre sul modulo. */
 export default function ItemForm({ open, onClose, initial, onSave }) {
   const toast = useToast();
   const [view, setView] = useState(initial ? 'form' : 'search'); // search | form
   const [f, setF] = useState(initial || EMPTY);
   const [q, setQ] = useState('');
-  const [results, setResults] = useState(null);
-  const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState('');
-  const [linkOpen, setLinkOpen] = useState(false);
   const [link, setLink] = useState('');
-  const [reading, setReading] = useState(false); // sto completando il prodotto
+  const [reading, setReading] = useState(false); // sto leggendo il link
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const turn = useRef(0); // scarta le risposte arrivate dopo aver cambiato schermata
   const fileRef = useRef(null);
+  const linkRef = useRef(null);
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e?.target ? e.target.value : e }));
-  // passando da ricerca ad anteprima si riparte dall'alto: la foto si vede subito
+  // passando dalla ricerca all'anteprima si riparte dall'alto: la foto si vede subito
   const topRef = useRef(null);
   useEffect(() => { const sheet = topRef.current?.closest('.sheet'); if (sheet) sheet.scrollTop = 0; }, [view]);
 
@@ -55,59 +54,42 @@ export default function ItemForm({ open, onClose, initial, onSave }) {
   const key = open ? (initial?.id || 'new') : 'closed';
   const [lastKey, setLastKey] = useState(key);
   if (key !== lastKey) {
-    setLastKey(key); setF(initial || EMPTY); setView(initial ? 'form' : 'search'); setQ(''); setResults(null); setSearching(false);
-    setMessage(''); setLinkOpen(false); setLink(''); setNote(''); setReading(false); setBusy(false); setUploading(false);
+    setLastKey(key); setF(initial || EMPTY); setView(initial ? 'form' : 'search'); setQ('');
+    setMessage(''); setLink(''); setNote(''); setReading(false); setBusy(false); setUploading(false);
   }
 
-  async function search(e) {
-    e.preventDefault();
-    if (q.trim().length < 2) return;
-    document.activeElement?.blur?.(); // chiude la tastiera: i risultati si vedono
+  async function readLink(value = link) {
+    const found = findLink(value);
+    if (!found) { setMessage('Questo non sembra un link. Copialo di nuovo dal negozio.'); return; }
+    document.activeElement?.blur?.(); // chiude la tastiera
     const mine = ++turn.current;
-    setSearching(true); setMessage(''); setResults(null);
+    setLink(found); setReading(true); setMessage('');
     try {
-      const r = await api('/api/search', { method: 'POST', body: { q: q.trim() } });
-      if (mine !== turn.current) return;
-      setResults(r.results || []); setMessage(r.message || '');
-      if (!r.results?.length) setLinkOpen(true);
-    } catch (err) {
-      if (mine === turn.current) { setResults([]); setMessage(err.message); setLinkOpen(true); }
-    } finally { if (mine === turn.current) setSearching(false); }
-  }
-
-  async function pick(card) {
-    const mine = ++turn.current;
-    const base = { ...EMPTY, title: card.title, store: card.store || '', price_chf: card.price_chf ?? '', url: card.url || '', image_url: card.thumbnail || '' };
-    setF(base); setView('form'); setReading(true); setNote('');
-    vibrate(8);
-    try {
-      const r = await api('/api/search/product', { method: 'POST', body: { card } });
-      if (mine !== turn.current) return;
-      const i = r.item;
-      setF({ ...base, store: i.store || '', price_chf: i.price_chf ?? '', url: i.url || '', image_url: i.image_url || '' });
-      setNote(r.direct ? '' : 'Il link porta a Google. Se vuoi quello del negozio, incollalo nel campo “Link”.');
-    } catch {
-      if (mine === turn.current) setNote('Controlla i dati: non sono riuscito a completarli tutti.');
-    } finally { if (mine === turn.current) setReading(false); }
-  }
-
-  async function readLink() {
-    if (!link.trim()) return;
-    document.activeElement?.blur?.();
-    const mine = ++turn.current;
-    setReading(true); setMessage('');
-    try {
-      const r = await api('/api/scrape', { method: 'POST', body: { url: link.trim() } });
+      const r = await api('/api/scrape', { method: 'POST', body: { url: found } });
       if (mine !== turn.current) return;
       if (r.invalid) { setMessage(r.message); return; }
-      setF({ ...EMPTY, url: r.url || link.trim(), title: r.title || '', image_url: r.image_url || '', store: r.store || '', price_chf: r.price_chf ?? '' });
-      setNote(r.ok ? 'Trovato! Controlla i dati e aggiungi.' : 'Questo negozio non si lascia leggere. Controlla il nome, aggiungi il prezzo e, se vuoi, una foto.');
+      setF({ ...EMPTY, url: r.url || found, title: r.title || q.trim(), image_url: r.image_url || '', store: r.store || '', price_chf: r.price_chf ?? '' });
+      setNote(r.ok ? 'Trovato! Controlla i dati e aggiungi.' : 'Questo negozio non si lascia leggere. Controlla il nome e aggiungi il prezzo. Per la foto: fai uno screenshot e tocca “Cambia foto”.');
       setView('form'); vibrate(8);
     } catch {
       if (mine !== turn.current) return;
-      setF({ ...EMPTY, url: /^https?:\/\//i.test(link.trim()) ? link.trim() : '' });
+      setF({ ...EMPTY, title: q.trim(), url: /^https?:\/\//i.test(found) ? found : '' });
       setNote('Non riesco a leggere il link. Completa i campi a mano.'); setView('form');
     } finally { if (mine === turn.current) setReading(false); }
+  }
+
+  /** Un tocco: prende il link copiato. Se il telefono non lo permette, si incolla nel campo. */
+  async function pasteLink() {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch {}
+    if (findLink(text)) return readLink(text);
+    setMessage(text ? 'Non hai copiato un link. Nel negozio tocca Condividi → Copia link.' : 'Tieni premuto nel campo qui sotto e scegli “Incolla”.');
+    linkRef.current?.focus();
+  }
+
+  function onPasteField(e) {
+    const text = e.clipboardData?.getData('text') || '';
+    if (findLink(text)) { e.preventDefault(); readLink(text); }
   }
 
   async function changePhoto(e) {
@@ -152,57 +134,39 @@ export default function ItemForm({ open, onClose, initial, onSave }) {
       <span ref={topRef} hidden />
       {view === 'search' ? (
         <div className="stack">
-          <form className="gift-search" onSubmit={search} role="search">
-            <input className="input grow" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un regalo…" aria-label="Cerca un regalo" enterKeyHint="search" maxLength={80} />
-            <button className="btn primary icon" disabled={searching || q.trim().length < 2} aria-label="Cerca"><Ico.search width={22} height={22} /></button>
-          </form>
-
-          {searching && (
-            <div className="results" role="status" aria-label="Sto cercando">
-              {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="result"><span className="skel img" /><span className="skel line" /><span className="skel line short" /></div>)}
-            </div>
-          )}
-          {results?.length > 0 && (
-            <ul className="results" aria-label="Risultati">
-              {results.map((r) => (
-                <li key={r.id}>
-                  <button type="button" className="result" onClick={() => pick(r)}>
-                    <span className="img"><GiftImage src={r.thumbnail} /></span>
-                    <span className="name">{r.title}</span>
-                    <span className="price">{r.price_chf !== null ? chf(r.price_chf) : 'Prezzo nel negozio'}</span>
-                    <span className="shop">{r.store || ''}</span>
-                  </button>
-                </li>
+          <section className="glass card sm stack step" aria-labelledby="s1">
+            <h3 id="s1"><span className="step-n" aria-hidden="true">1</span> Cerca nel negozio</h3>
+            <form role="search" onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur?.(); }}>
+              <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Es. sciarpa di lana" aria-label="Cosa cerchi?" enterKeyHint="done" maxLength={80} />
+            </form>
+            <div className="shop-grid">
+              {SHOPS.map((s) => (
+                <a key={s.id} className="btn ghost" href={s.url(q.trim() || 'regalo')} target="_blank" rel="noopener noreferrer"
+                  aria-label={`Cerca su ${s.label} (si apre in una nuova scheda)`}>{s.label}</a>
               ))}
-            </ul>
-          )}
-          {message && <p className="ok-box" role="status">{message}</p>}
+            </div>
+          </section>
 
-          <div className="glass card sm stack" style={{ gap: 10 }}>
-            {!linkOpen ? (
-              <button type="button" className="btn ghost block" onClick={() => setLinkOpen(true)}><Ico.link width={20} height={20} /> Non lo trovi? Incolla il link</button>
-            ) : (
-              <>
-                <label className="label" htmlFor="lnk">Non lo trovi? Incolla il link</label>
-                <input id="lnk" className="input" inputMode="url" enterKeyHint="go" autoCapitalize="none" autoCorrect="off" value={link}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); readLink(); } }} onChange={(e) => setLink(e.target.value)} placeholder="https://www.galaxus.ch/…" />
-                <button type="button" className="btn primary block" onClick={readLink} disabled={reading || !link.trim()}>{reading ? 'Sto leggendo…' : 'Leggi il link'}</button>
-                {reading && <span className="skel img" role="status" aria-label="Sto leggendo il link" />}
-              </>
-            )}
-            <button type="button" className="link-btn" onClick={() => { turn.current++; setF({ ...EMPTY, title: q.trim() }); setNote(''); setReading(false); setView('form'); }}>Non ho un link, scrivo io</button>
-          </div>
+          <section className="glass card sm stack step" aria-labelledby="s2">
+            <h3 id="s2"><span className="step-n" aria-hidden="true">2</span> Copia il link e incollalo</h3>
+            <p className="small muted">Apri il regalo nel negozio, tocca <b>Condividi → Copia link</b>, poi torna qui.</p>
+            <button type="button" className="btn primary block" onClick={pasteLink} disabled={reading}><Ico.link width={20} height={20} /> {reading ? 'Sto leggendo…' : 'Incolla il link'}</button>
+            <div className="field">
+              <label htmlFor="lnk">Oppure incollalo in questo campo</label>
+              <input id="lnk" ref={linkRef} className="input" inputMode="url" enterKeyHint="go" autoCapitalize="none" autoCorrect="off" value={link}
+                onPaste={onPasteField} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); readLink(); } }} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
+            </div>
+            {link.trim() && !reading && <button type="button" className="btn ghost block" onClick={() => readLink()}>Leggi il link</button>}
+            {reading && <span className="skel img" role="status" aria-label="Sto leggendo il link" />}
+            {message && <p className="ok-box" role="status">{message}</p>}
+          </section>
+
+          <button type="button" className="link-btn" onClick={() => { turn.current++; setF({ ...EMPTY, title: q.trim() }); setNote(''); setReading(false); setView('form'); }}>Non ho un link, scrivo io</button>
         </div>
       ) : (
         <form className="stack" onSubmit={save}>
-          {!initial && <button type="button" className="link-btn back-link" onClick={() => { turn.current++; setReading(false); setView('search'); }}><Ico.back width={18} height={18} /> {results?.length ? 'Torna ai risultati' : 'Torna alla ricerca'}</button>}
-          {reading ? (
-            <div className="stack" role="status" aria-label="Preparo il desiderio">
-              <span className="skel cover" /><span className="skel field-ph" /><span className="skel field-ph" />
-              <p className="small muted center">Collego foto, prezzo e negozio…</p>
-            </div>
-          ) : (
-            <>
+          {!initial && <button type="button" className="link-btn back-link" onClick={() => { turn.current++; setReading(false); setMessage(''); setView('search'); }}><Ico.back width={18} height={18} /> Torna alla ricerca</button>}
+          <>
               <div className="cover"><GiftImage src={f.image_url} alt="Foto di copertina" /></div>
               <div className="row wrap center">
                 <button type="button" className="btn ghost sm" onClick={() => fileRef.current?.click()} disabled={uploading}><Ico.camera width={20} height={20} /> {uploading ? 'Carico…' : 'Cambia foto'}</button>
@@ -221,10 +185,9 @@ export default function ItemForm({ open, onClose, initial, onSave }) {
                 <span className="row"><Ico.starFill width={22} height={22} style={{ color: 'var(--gold)' }} /><b>Desiderio top</b></span>
                 <Switch checked={f.is_top} onChange={(v) => setF((s) => ({ ...s, is_top: v }))} label="Desiderio top" />
               </div>
-            </>
-          )}
+          </>
           <div className="sheet-actions">
-            <button className="btn primary block" disabled={busy || reading || uploading || !f.title.trim()}>{busy ? 'Salvataggio…' : initial ? 'Salva desiderio' : 'Aggiungi alla lista'}</button>
+            <button className="btn primary block" disabled={busy || uploading || !f.title.trim()}>{busy ? 'Salvataggio…' : initial ? 'Salva desiderio' : 'Aggiungi alla lista'}</button>
           </div>
         </form>
       )}

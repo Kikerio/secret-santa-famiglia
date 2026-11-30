@@ -123,7 +123,7 @@ button, input, textarea, select { font: inherit; color: inherit; letter-spacing:
 .link-btn { background: none; border: 0; cursor: pointer; min-height: 44px; padding: 10px 6px; color: var(--ink); font-size: 17px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--sep); }
 
 .pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
-.pills::-webkit-scrollbar, .shops::-webkit-scrollbar { display: none; }
+.pills::-webkit-scrollbar { display: none; }
 .pill {
   flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 0; cursor: pointer;
   background: var(--card); color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none;
@@ -273,7 +273,6 @@ a.list-row, button.list-row { color: inherit; text-decoration: none; background:
 .flip-btn { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: var(--card); color: var(--ink); }
 .flip-btn svg { width: 20px; height: 20px; }
 .claim-btn { width: 100%; min-height: 44px; font-size: 16px; padding: 0 8px; }
-.shops { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .star-toggle { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--fill); color: var(--ink); }
 .star-toggle svg { width: 22px; height: 22px; color: var(--ink) !important; }
 .star-toggle[aria-pressed="true"] svg { color: var(--red) !important; }
@@ -542,29 +541,15 @@ body { background: transparent; }
 .receiver-card .reveal-glass .row { margin-top: 8px; }
 
 /* =====================================================================
-   Ricerca regali, foto, stati, contanti, famiglie
+   Aggiunta regali, foto, stati, contanti, famiglie
    ===================================================================== */
 .gift-ph { width: 100%; height: 100%; display: grid; place-items: center; color: #fff;
   background: radial-gradient(circle at 22% 18%, rgba(240, 70, 104, 0.95), transparent 55%), radial-gradient(circle at 88% 90%, rgba(20, 168, 112, 0.95), transparent 58%), linear-gradient(145deg, #8A0726, #4A0A20 55%, #07583C); }
 .item-img > .gift-ph > svg { color: #fff; }
-.gift-search { position: sticky; top: -10px; z-index: 6; display: flex; gap: 8px; margin: 0 -20px; padding: 14px 20px 12px; background: #FAF5F3; box-shadow: 0 10px 14px -14px rgba(60, 10, 25, 0.45); }
-.gift-search .input { flex: 1 1 auto; min-width: 0; }
-.gift-search .btn.icon { flex: none; width: 52px; height: 52px; }
-.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
-.results > li { display: flex; }
-.result { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 8px 12px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); text-align: left; font: inherit; box-shadow: 0 8px 22px -14px rgba(60, 10, 25, 0.35); }
-button.result { cursor: pointer; }
-button.result:active { transform: scale(0.97); }
-.result .img { display: block; position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #fff; flex: none; }
-.result .img img, .result .img > .gift-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.result .name { font-size: 16px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.result .price { font-size: 18px; font-weight: 700; margin-top: auto; }
-.result .shop { font-size: 16px; color: var(--ink-2); overflow-wrap: anywhere; }
 .skel { display: block; border-radius: 12px; background: linear-gradient(100deg, var(--fill) 30%, rgba(255, 255, 255, 0.85) 50%, var(--fill) 70%) 0 0 / 220% 100%; animation: shimmer 1.4s linear infinite; }
 :root[data-theme="dark"] .skel { background-image: linear-gradient(100deg, var(--fill) 30%, rgba(255, 255, 255, 0.18) 50%, var(--fill) 70%); }
 .skel.img { aspect-ratio: 1; width: 100%; }
 .card .skel.img { aspect-ratio: auto; height: 120px; }
-.skel.line { height: 16px; width: 90%; } .skel.line.short { width: 55%; }
 .skel.cover { height: 190px; } .skel.field-ph { height: 52px; }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -100% 0; } }
 .cover { height: 190px; border-radius: 18px; overflow: hidden; background: #fff; flex: none; }
@@ -607,11 +592,18 @@ button.result:active { transform: scale(0.97); }
 section > .group-title { margin-top: 6px; }
 .nucleus { padding: 12px 14px; border-radius: var(--r-ctl); background: var(--fill); }
 
-:root[data-theme="dark"] .gift-search { background: #181417; }
 @media (min-width: 700px) {
   .rel-row .select { flex: 0 0 260px; width: 260px; margin-left: auto; }
   .sheet.wide { width: min(94%, 880px); }
-  .results { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) { .skel { animation: none; } button.result:active { transform: none; } }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .gift-search, :root[data-theme="dark"] .gift-search { background: var(--card); } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+.step h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 19px; }
+.step-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #C20F2C; color: #fff; font-size: 16px; }
+.shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.shop-grid .btn { min-height: 52px; padding: 8px 10px; text-align: center; line-height: 1.2; text-decoration: none; }
+.shop-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .shop-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .shop-grid .btn:last-child:nth-child(odd) { grid-column: auto; }
+}
