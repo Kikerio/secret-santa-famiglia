@@ -6,29 +6,10 @@ import GiftImage from './GiftImage';
 import { api } from '@/lib/supabaseClient';
 import { vibrate } from '@/lib/format';
 import { SHOPS, findLink } from '@/lib/shops';
+import { shrink } from '@/lib/shrink';
 
 const EMPTY = { title: '', url: '', image_url: '', store: '', price_chf: '', notes: '', is_top: false };
 const STORED = '/storage/v1/object/public/gifts/';
-
-/** Rimpicciolisce la foto del telefono prima di caricarla. */
-function shrink(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const im = new Image();
-    im.onload = () => {
-      const k = Math.min(1, 1200 / Math.max(im.width, im.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(im, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      c.toBlob((b) => (b ? resolve(b) : reject(new Error())), 'image/jpeg', 0.85);
-    };
-    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error()); };
-    im.src = url;
-  });
-}
 
 /** Foglio "Aggiungi desiderio": ricerca nei negozi + link incollato, oppure scritto a mano. In modifica si apre sul modulo. */
 export default function ItemForm({ open, onClose, initial, onSave }) {

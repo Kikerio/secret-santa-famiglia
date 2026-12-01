@@ -50,22 +50,25 @@ export function useClaims(ownerId, itemIds, me) {
     const table = getSupabase().from('claims');
     setBusyId(item.id);
     let q;
-    if (action === 'reserve') q = table.insert({ item_id: item.id, claimer_id: me, status: 'reserved', ...(anonReady && { anonymous }) });
+    if (action === 'reserve' || action === 'buy') q = table.insert({ item_id: item.id, claimer_id: me, status: 'reserved', ...(anonReady && { anonymous }) });
     if (action === 'purchase') q = table.update({ status: 'purchased' }).eq('item_id', item.id);
     if (action === 'unpurchase') q = table.update({ status: 'reserved' }).eq('item_id', item.id);
     if (action === 'anonymous') q = table.update({ anonymous }).eq('item_id', item.id);
     if (action === 'cancel') q = table.delete().eq('item_id', item.id);
-    const { error } = await q;
+    let { error } = await q;
+    // "L'ho già comprato": il database accetta prima la prenotazione, poi l'acquisto
+    if (!error && action === 'buy') ({ error } = await getSupabase().from('claims').update({ status: 'purchased' }).eq('item_id', item.id));
     setBusyId(null);
     if (error) toast(error.code === '23505' ? 'Ops, qualcuno l’ha appena preso!' : 'Non riuscito, riprova');
     else {
       vibrate(10);
       toast({
-        reserve: anonymous ? 'Prenotato in anonimo' : 'Prenotato!', purchase: 'Segnato come fatto', unpurchase: 'Tornato a “prenotato”',
+        reserve: anonymous ? 'Prenotato in anonimo' : 'Prenotato!', purchase: 'Segnato come fatto', buy: 'Segnato come comprato', unpurchase: 'Tornato a “prenotato”',
         cancel: 'Prenotazione annullata', anonymous: anonymous ? 'Ora sei anonimo' : 'Ora si vede il tuo nome',
       }[action]);
     }
     await load();
+    return !error;
   }
 
   return { claims, anonReady, busyId, act };
@@ -105,16 +108,16 @@ export function ClaimActions({ item, claim, api, onReserve, reserveLabel = 'Lo p
 }
 
 /** Conferma della prenotazione, con la scelta "in anonimo". */
-export function ReserveSheet({ item, onClose, onConfirm }) {
+export function ReserveSheet({ item, onClose, onConfirm, bought = false }) {
   const [anonymous, setAnonymous] = useState(false);
   const [lastId, setLastId] = useState(item?.id);
   if (item?.id !== lastId) { setLastId(item?.id); setAnonymous(false); }
   return (
-    <Sheet open={!!item} onClose={onClose} title={item?.kind === 'cash' ? 'Ci pensi tu?' : 'Lo prendi tu?'}>
+    <Sheet open={!!item} onClose={onClose} title={bought ? 'L’hai già comprato?' : item?.kind === 'cash' ? 'Ci pensi tu?' : 'Lo prendi tu?'}>
       <div className="stack">
         <p><b>{item?.title}</b></p>
         <div className="glass card sm row">
-          <div className="grow"><b>Prenota in anonimo</b><div className="small muted">Gli altri vedono solo “Prenotato”, senza il tuo nome.</div></div>
+          <div className="grow"><b>{bought ? 'In anonimo' : 'Prenota in anonimo'}</b><div className="small muted">Gli altri vedono solo “{bought ? 'Acquistato' : 'Prenotato'}”, senza il tuo nome.</div></div>
           <Switch checked={anonymous} onChange={setAnonymous} label="Prenota in anonimo" />
         </div>
         <div className="sheet-actions"><button type="button" className="btn primary block" onClick={() => onConfirm(item, anonymous)}>Conferma</button></div>

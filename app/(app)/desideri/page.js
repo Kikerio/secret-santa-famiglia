@@ -8,6 +8,7 @@ import { Gingerbread } from '@/components/Illustrations';
 import { BandFilter, ItemsByBand, ItemCard, DETAIL_FIELDS } from '@/components/Wishlist';
 import ItemForm from '@/components/ItemForm';
 import CashSettings from '@/components/CashSettings';
+import { OwnPotCard, PotForm } from '@/components/Pots';
 
 export default function MyWishlist() {
   const { profile, event } = useAuth();
@@ -20,16 +21,23 @@ export default function MyWishlist() {
   const [cashReady, setCashReady] = useState(false);
   // la riga "contanti" ha la sua card, non è un desiderio della lista
   const [cash, setCash] = useState(null);
+  // le collette (migrazione 003)
+  const [potReady, setPotReady] = useState(false);
+  const [pots, setPots] = useState([]);
+  const [editingPot, setEditingPot] = useState(null); // null | 'new' | colletta
 
   async function load() {
     const sb = getSupabase();
-    const [{ data }, probe] = await Promise.all([
+    const [{ data }, probe, potProbe] = await Promise.all([
       sb.from('wishlist_items').select('*').eq('owner_id', profile.id).order('created_at', { ascending: false }),
       sb.from('wishlist_items').select('kind').limit(1),
+      sb.from('wishlist_items').select('saved_chf').limit(1),
     ]);
+    setPotReady(!potProbe.error);
+    setPots((data || []).filter((i) => i.kind === 'pot'));
     setCashReady(!probe.error);
     setCash((data || []).find((i) => i.kind === 'cash') || null);
-    setItems((data || []).filter((i) => i.kind !== 'cash'));
+    setItems((data || []).filter((i) => i.kind !== 'cash' && i.kind !== 'pot'));
   }
   useEffect(() => { load(); }, []); // eslint-disable-line
 
@@ -42,6 +50,18 @@ export default function MyWishlist() {
     if (error) throw new Error('Salvataggio non riuscito');
     toast('Desiderio salvato');
     load();
+  }
+  async function savePot(values, current) {
+    const table = getSupabase().from('wishlist_items');
+    const { error } = current ? await table.update(values).eq('id', current.id) : await table.insert({ ...values, owner_id: profile.id });
+    if (error) throw new Error('Salvataggio non riuscito');
+    toast('Colletta salvata ✓');
+    load();
+  }
+  async function removePot(item) {
+    if (!confirm(`Eliminare la colletta “${item.title}”? Si cancellano anche i contributi promessi.`)) return;
+    const { error } = await getSupabase().from('wishlist_items').delete().eq('id', item.id);
+    toast(error ? 'Non eliminata, riprova' : 'Colletta eliminata'); load();
   }
   async function remove(item) {
     if (!confirm(`Eliminare “${item.title}”?`)) return;
@@ -65,9 +85,18 @@ export default function MyWishlist() {
 
       {tab === 'list' ? (
         <>
-          <button type="button" className="btn primary add-wish" onClick={() => setEditing('new')}><Ico.plus width={22} height={22} /> Aggiungi desiderio</button>
+          <div className="wish-actions">
+            <button type="button" className="btn primary add-wish" onClick={() => setEditing('new')}><Ico.plus width={22} height={22} /> Aggiungi desiderio</button>
+            {potReady && <button type="button" className="btn ghost add-wish" onClick={() => setEditingPot('new')}><span aria-hidden="true">🎯</span> Crea una colletta</button>}
+          </div>
           {cashReady && <CashSettings userId={profile.id} cash={cash} onChange={load} />}
-          {!items ? <Spinner /> : items.length === 0 ? (
+          {pots.length > 0 && (
+            <section aria-labelledby="pots-h">
+              <div className="group-head"><h3 id="pots-h">Le mie collette</h3></div>
+              <div className="pot-grid">{pots.map((p) => <OwnPotCard key={p.id} item={p} onEdit={setEditingPot} onRemove={removePot} />)}</div>
+            </section>
+          )}
+          {!items ? <Spinner /> : items.length === 0 ? pots.length > 0 ? null : (
             <div className="glass card empty">
               <Gingerbread style={{ width: 120, height: 120 }} />
               <h2>La tua lista è vuota</h2>
@@ -91,6 +120,7 @@ export default function MyWishlist() {
         </>
       ) : <Identikit userId={profile.id} />}
 
+      <PotForm open={editingPot} onClose={() => setEditingPot(null)} onSave={savePot} />
       <ItemForm open={!!editing} initial={editing && editing !== 'new' ? editing : null} onClose={() => setEditing(null)} onSave={save} />
     </div>
   );

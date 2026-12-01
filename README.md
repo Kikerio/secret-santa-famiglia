@@ -1,6 +1,6 @@
 # 🎁 Secret Santa di Famiglia
 
-Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codice famiglia, relazioni "Chi è per te?" (con deduzione automatica) e sottofamiglie, ricerca regali nei negozi, estrazione segreta e cifrata, gratta e vinci, wishlist con prezzi in CHF, prenotazioni anti-doppione, Santa Mail anonima in tempo reale, notifiche push e Grande Svelamento.
+Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codice famiglia, relazioni "Chi è per te?" (con deduzione automatica) e sottofamiglie, ricerca regali nei negozi, estrazione segreta e cifrata, gratta e vinci, wishlist con prezzi in CHF, collette per i regali grandi, prenotazioni anti-doppione, Santa Mail anonima in tempo reale, notifiche push e Grande Svelamento.
 
 **Stack:** Next.js 16 · Supabase (Auth, Postgres + RLS, Storage, Realtime) · web-push · Vercel (+ Cron)
 
@@ -45,8 +45,9 @@ Web app (PWA per iPhone) per il Secret Santa di famiglia: registrazione con codi
 > | Ordine | File | Quando |
 > |---|---|---|
 > | 1 | `001_schema.sql` | Subito, una volta sola |
-> | poi | `900_test_privacy.sql` | Dopo il 002, per verificare la privacy (non lascia dati) |
+> | poi | `900_test_privacy.sql` | Dopo il 003, per verificare la privacy (non lascia dati) |
 > | 2 | `002_regali_contanti_famiglie.sql` | Subito dopo il 001 (vedi 2.6) |
+> | 3 | `003_collette.sql` | Subito dopo il 002 (vedi 2.7) |
 > | 3+ | `003_…sql` | Solo per modifiche future, in ordine numerico |
 >
 > ⚠️ Non rieseguire né modificare `001_schema.sql` dopo il primo avvio: le modifiche vanno sempre in un nuovo file numerato.
@@ -70,9 +71,17 @@ Non cancella nulla e si può eseguire più volte. Finché non la esegui, il sito
 2. Apri `supabase/002_regali_contanti_famiglie.sql` su GitHub, premi l'icona **Copy raw file**.
 3. Incolla nel SQL Editor e premi **Run** (se Supabase avvisa che ci sono operazioni "destructive", sono la sostituzione delle regole di sicurezza: conferma).
 4. In basso deve comparire `✅ Migrazione 002 eseguita`.
-5. **New query** → copia e incolla `supabase/900_test_privacy.sql` → **Run** → deve comparire `✅ TUTTI I TEST DI PRIVACY SUPERATI`.
+5. Continua con la 003 (2.7): il test di privacy si esegue alla fine.
 
 Cosa aggiunge: `claims.anonymous`, la funzione `wishlist_claims`, le colonne `wishlist_items.kind` e `cash_only`, le tabelle `family_groups`, `family_group_members`, `relationship_blocks` e il bucket foto `gifts`.
+
+### 2.7 Migrazione 003: collette e regali divisi
+Esegui **dopo la 002**. Non cancella nulla. Finché non la esegui, i pulsanti **Crea una colletta** e **Chiedo una mano** restano nascosti.
+
+1. **SQL Editor** → **New query** → incolla `supabase/003_collette.sql` → **Run** → deve comparire `✅ Migrazione 003 eseguita`.
+2. Poi esegui `supabase/900_test_privacy.sql` → deve comparire `✅ TUTTI I TEST DI PRIVACY SUPERATI`.
+
+Cosa aggiunge: il tipo `pot` e la colonna `saved_chf` in `wishlist_items`, la tabella `pledges` e le funzioni `item_can_pledge` e `wishlist_pledges`. Dopo la 003 non serve rieseguire la 002 (con delle collette già create darebbe errore).
 
 ---
 
@@ -176,6 +185,7 @@ Lo script crea 3 utenti finti, simula le loro sessioni e verifica che:
 - **(b)** nessun utente possa leggere o scrivere la tabella `draws`;
 - **(c)** Santa Mail non abbia colonne del mittente, ognuno legga solo le proprie copie e nessuno possa scrivere messaggi aggirando l'API; inoltre nessuno può darsi il ruolo di organizzatore;
 - **(d)** la proprietaria non ottenga nulla nemmeno dalla funzione `wishlist_claims`, le prenotazioni anonime restino anonime e nessuno modifichi quelle altrui (richiede la migrazione 002).
+- **(e)** chi ha creato una colletta non veda né scriva contributi, quelli anonimi restino senza nome e nessuno modifichi quelli altrui (richiede la migrazione 003).
 
 Risultato atteso: `✅ TUTTI I TEST DI PRIVACY SUPERATI`. Alla fine fa `ROLLBACK`: nessun dato di prova resta nel database.
 
@@ -256,7 +266,7 @@ app/
 components/                       UI, icone glass, illustrazioni SVG, gratta e vinci, slider…
 lib/                              server (service role), crypto, draw (backtracking), push, format
 public/                           manifest.json, sw.js, icons/
-supabase/                         001_schema.sql, 002_regali_contanti_famiglie.sql, 900_test_privacy.sql
+supabase/                         001_schema.sql, 002_regali_contanti_famiglie.sql, 003_collette.sql, 900_test_privacy.sql
 ```
 
 ### Illustrazioni

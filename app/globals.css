@@ -607,3 +607,34 @@ section > .group-title { margin-top: 6px; }
   .shop-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .shop-grid .btn:last-child:nth-child(odd) { grid-column: auto; }
 }
+
+/* Collette e regali divisi */
+.share-box { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--r-ctl); background: var(--fill); }
+.share-box .pot-total b { font-size: 28px; }
+.share-box .pot-left { font-size: 18px; }
+.share-box .pot-people { padding: 0; background: transparent; }
+.buyer-line { margin: 0; font-weight: 700; }
+.wish-actions { display: flex; flex-direction: column; gap: 10px; }
+.pot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.pot-card h2 { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
+.pot-notes { margin: 0; font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pot-total { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 18px; color: var(--ink-2); }
+.pot-total b { font-size: 38px; line-height: 1.1; color: var(--ink); }
+.pot-bar { display: flex; height: 20px; border-radius: 99px; overflow: hidden; background: var(--fill); box-shadow: inset 0 0 0 1px var(--sep); flex: none; }
+.pot-bar i { display: block; height: 100%; transition: width 0.8s var(--ease); }
+.pot-bar i.saved, .pot-legend i.saved { background: #0B6E48; }
+.pot-bar i.given, .pot-legend i.given { background: #C20F2C; }
+.pot-bar i.saved + i.given:not([style*="width: 0%"]) { border-left: 2px solid #fff; }
+.pot-legend, .pot-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 17px; }
+.pot-legend li { display: flex; align-items: center; gap: 8px; }
+.pot-legend b, .pot-people b { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pot-legend i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.pot-left { margin: 0; font-size: 20px; font-weight: 700; }
+.pot-people { padding: 10px 14px; border-radius: var(--r-ctl); background: var(--fill); }
+.pot-people li { display: flex; gap: 10px; min-width: 0; }
+.pot-people span { overflow-wrap: anywhere; }
+.pot-card .btn.sm { text-decoration: none; }
+@media (min-width: 900px) { .wish-actions { flex-direction: row; flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .pot-bar i { transition: none; } }
+@media (prefers-contrast: more) { .pot-bar { box-shadow: inset 0 0 0 2px var(--ink); } }
+

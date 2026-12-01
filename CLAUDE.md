@@ -19,6 +19,7 @@
 8. `relationship_blocks` solo lato server.
 9. Il server scarica pagine e foto esterne **solo** con `safeGet` (`lib/safeFetch.js`); le foto si salvano con `lib/images.js`.
 10. **Solo servizi gratuiti**: niente API a pagamento o con chiave per la ricerca. Si aprono i negozi in una nuova scheda; il server legge solo il link incollato, con un User-Agent che dice chi è.
+11. Collette e regali divisi: il proprietario **non legge mai** i `pledges` sulle proprie (RLS); gli altri li leggono con la funzione `wishlist_pledges` (anonimi senza nome, niente Realtime). Nessun pagamento passa dall'app.
 
 ## Database
 - `supabase/001_schema.sql` è già stato eseguito: **non modificarlo**.
