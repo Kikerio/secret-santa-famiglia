@@ -1,6 +1,7 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 import { adminClient, json, fail, requireUser, uploadAvatar } from '@/lib/server';
+import { CHRISTMAS_AVATARS, avatarUrl } from '@/lib/avatars';
 
 export async function POST(req) {
   const { profile, error } = await requireUser(req);
@@ -14,6 +15,12 @@ export async function POST(req) {
     patch.display_name = v;
   }
   if (form.get('onboarded') === 'true') patch.onboarded = true;
+  // avatar di Natale scelto dalla persona (mai assegnato in automatico qui)
+  const preset = form.get('preset');
+  if (preset) {
+    if (!CHRISTMAS_AVATARS.includes(String(preset))) return fail('Avatar non valido');
+    patch.avatar_url = avatarUrl(String(preset));
+  }
   try {
     const url = await uploadAvatar(profile.id, form.get('avatar'));
     if (url) patch.avatar_url = url;

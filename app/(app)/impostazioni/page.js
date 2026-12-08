@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { api, getSupabase } from '@/lib/supabaseClient';
 import AvatarPicker from '@/components/AvatarPicker';
+import { CHRISTMAS_AVATARS, avatarUrl } from '@/lib/avatars';
 import NotificationsCard from '@/components/NotificationsCard';
 import { PasswordInput, useToast } from '@/components/UI';
 import { GlassIcon, Ico } from '@/components/Icons';
@@ -29,6 +30,16 @@ export default function Impostazioni() {
       toast('Profilo aggiornato ✓');
     } catch (err) { toast(err.message); } finally { setBusy(false); }
   }
+  async function choosePreset(id) {
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.set('preset', id);
+      const r = await api('/api/profile', { method: 'POST', form: fd });
+      setProfile(r.profile);
+      toast('Avatar aggiornato ✓');
+    } catch (err) { toast(err.message); } finally { setBusy(false); }
+  }
   async function changePw(e) {
     e.preventDefault();
     if (pw.length < 6) return toast('Almeno 6 caratteri');
@@ -43,6 +54,17 @@ export default function Impostazioni() {
 
       <form className="glass card stack" onSubmit={saveProfile}>
         <AvatarPicker value={profile.avatar_url} onChange={setAvatar} label="Cambia foto" />
+        <div className="stack" style={{ gap: 8 }}>
+          <b>Oppure scegli un avatar di Natale</b>
+          <div className="xmas-grid" role="group" aria-label="Avatar di Natale">
+            {CHRISTMAS_AVATARS.map((id) => (
+              <button key={id} type="button" className="xmas-opt" aria-pressed={profile.avatar_url === avatarUrl(id)} aria-label={`Avatar ${id}`}
+                disabled={busy} onClick={() => choosePreset(id)}>
+                <img src={avatarUrl(id)} alt="" />
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="field">
           <label htmlFor="dn">Nome visualizzato</label>
           <input id="dn" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />

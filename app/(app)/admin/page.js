@@ -159,6 +159,17 @@ export default function Admin() {
         )}
       </section>
 
+      {/* Avatar di Natale: solo a chi non ha ancora una foto */}
+      <section className="glass card stack" aria-labelledby="av-h">
+        <div className="row"><GlassIcon name="sparkle" tone="red" /><h2 id="av-h" className="grow">Foto di Natale</h2></div>
+        <p className="small muted">Assegna un avatar di Natale a chi non ha ancora una foto. Le foto già caricate restano.</p>
+        <button type="button" className="btn ghost block" onClick={async () => {
+          if (!confirm('Assegnare un avatar di Natale a chi non ha una foto?')) return;
+          try { const r = await api('/api/admin/avatars', { method: 'POST' }); toast(`Avatar assegnati: ${r.assigned}`); }
+          catch (e) { toast(e.message || 'Non riuscito'); }
+        }}>Assegna avatar di Natale</button>
+      </section>
+
       {/* Partecipanti */}
       <section className="glass card stack" aria-labelledby="pp-h">
         <div className="row"><GlassIcon name="family" tone="gold" /><h2 id="pp-h" className="grow">Partecipanti</h2></div>

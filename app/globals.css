@@ -654,3 +654,9 @@ section > .group-title { margin-top: 6px; }
 .setup-banner .small { font-size: 16px; }
 .setup-count { flex: none; min-width: 52px; text-align: center; padding: 8px 10px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
 
+/* Avatar di Natale */
+.xmas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.xmas-opt { padding: 4px; min-height: 44px; border-radius: 50%; border: 2px solid transparent; background: var(--fill); cursor: pointer; }
+.xmas-opt img { width: 100%; aspect-ratio: 1; border-radius: 50%; display: block; }
+.xmas-opt[aria-pressed="true"] { border-color: var(--red); }
+
