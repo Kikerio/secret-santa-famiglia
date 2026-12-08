@@ -88,8 +88,8 @@ export default function Home() {
             <Days target={event?.exchange_at} />
             <div className="glass stat">
               <span className="k">Budget</span>
-              <span className="big">{event?.budget_chf ? chf(event.budget_chf).replace('CHF ', '') : '—'}</span>
-              <span className="unit">CHF al massimo</span>
+              <span className="big">{event?.budget_chf ? `${Math.floor(Number(event.budget_chf))} Fr.` : '—'}</span>
+              <span className="unit">al massimo</span>
             </div>
           </section>
         </div>
@@ -109,6 +109,9 @@ export default function Home() {
             <dl className="glass card sm list" style={{ margin: 0 }}>
               <div className="list-row"><dt className="grow">Quando</dt><dd className="value" style={{ margin: 0, maxWidth: '68%' }}>{dateLong(event?.exchange_at)}</dd></div>
               <div className="list-row"><dt className="grow">Dove</dt><dd className="value" style={{ margin: 0, maxWidth: '68%' }}>{event?.location || 'Da definire'}</dd></div>
+              {event?.location && (
+                <div className="list-row"><a className="btn ghost sm grow" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`} target="_blank" rel="noopener noreferrer"><Ico.pin width={20} height={20} /> Apri in Google Maps</a></div>
+              )}
             </dl>
           </section>
 

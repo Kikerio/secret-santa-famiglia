@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Ico } from './Icons';
 
+// Ordine: Profilo · Regali · Home (al centro, più grande) · Famiglia · Chi è per te
 const TABS = [
-  { href: '/home', label: 'Home', icon: 'home' },
-  { href: '/desideri', label: 'Desideri', icon: 'gift' },
+  { href: '/desideri', label: 'Profilo', icon: 'user' },
+  { href: '/regali', label: 'Regali', icon: 'shirt' },
+  { href: '/home', label: 'Home', icon: 'home', center: true },
   { href: '/famiglia', label: 'Famiglia', icon: 'family' },
-  { href: '/santa-mail', label: 'Santa Mail', icon: 'mail' },
-  { href: '/profilo', label: 'Profilo', icon: 'user' },
+  { href: '/profilo#rel-h', label: 'Chi è per te', icon: 'heart' },
 ];
 
 export default function TabBar() {
@@ -19,7 +20,7 @@ export default function TabBar() {
         const active = path === t.href || path.startsWith(t.href + '/');
         const I = Ico[t.icon];
         return (
-          <Link key={t.href} href={t.href} className="tab" aria-current={active ? 'page' : undefined}>
+          <Link key={t.href} href={t.href} className={`tab${t.center ? ' tab-home' : ''}`} aria-current={active ? 'page' : undefined}>
             <I strokeWidth={active ? 2.2 : 1.8} />
             <span>{t.label}</span>
           </Link>
