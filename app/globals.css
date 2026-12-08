@@ -203,8 +203,9 @@ a.list-row, button.list-row { color: inherit; text-decoration: none; background:
 .tab svg { width: 24px; height: 24px; }
 /* Home al centro: cerchio più grande che sporge dalla barra, icona bianca sopra */
 .tab-home { min-width: 84px; overflow: visible; justify-content: flex-end; padding-bottom: 2px; }
-.tab-home::before { content: ""; position: absolute; left: 50%; top: -20px; transform: translateX(-50%); width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(160deg, #E0243F, #C20F2C 60%, #0B6E48); box-shadow: 0 8px 22px rgba(194,15,44,0.35), inset 0 0 0 1px rgba(255,255,255,0.45); z-index: 0; }
-.tab-home svg { position: relative; z-index: 2; width: 28px; height: 28px; margin-top: -30px; }
+.tab-home::before { content: ""; position: absolute; left: 50%; top: -40px; transform: translateX(-50%); width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(160deg, #E0243F, #C20F2C 60%, #0B6E48); box-shadow: 0 8px 22px rgba(194,15,44,0.35), inset 0 0 0 1px rgba(255,255,255,0.45); z-index: 0; }
+.tab-home svg { position: relative; z-index: 2; width: 26px; height: 26px; margin-top: -24px; }
+.tab-home > span { margin-top: 18px; }
 .tab-home span { position: relative; z-index: 1; color: var(--ink); }
 .tab-home[aria-current="page"] { background: none; }
 .tab-home[aria-current="page"] svg, .tab-home svg { color: #fff !important; }
