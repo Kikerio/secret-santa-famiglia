@@ -17,7 +17,9 @@ export default function TabBar() {
   return (
     <nav className="tabbar" aria-label="Navigazione principale">
       {TABS.map((t) => {
-        const active = path === t.href || path.startsWith(t.href + '/');
+        // senza l'ancora (#...), così anche "Relazioni" si evidenzia
+        const base = t.href.split('#')[0];
+        const active = path === base || path.startsWith(base + '/');
         const I = Ico[t.icon];
         return (
           <Link key={t.href} href={t.href} className={`tab${t.center ? ' tab-home' : ''}`} aria-current={active ? 'page' : undefined}>
