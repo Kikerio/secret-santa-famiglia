@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { getSupabase } from '@/lib/supabaseClient';
-import { Spinner, useToast } from '@/components/UI';
+import Link from 'next/link';
+import { Avatar, Spinner, useToast } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { Gingerbread } from '@/components/Illustrations';
 import { BandFilter, ItemsByBand, ItemCard, DETAIL_FIELDS } from '@/components/Wishlist';
@@ -76,7 +77,11 @@ export default function MyWishlist() {
   return (
     <div className="stack">
       <div className="page-head">
-        <div><h1>Desideri</h1><p className="sub">Aiuta il tuo Babbo Natale Segreto</p></div>
+        <div className="row" style={{ gap: 12 }}>
+          <Avatar src={profile.avatar_url} name={profile.display_name} size={56} />
+          <div><h1>{profile.display_name}</h1><p className="sub">Aiuta il tuo Babbo Natale Segreto</p></div>
+        </div>
+        <Link href="/impostazioni" className="btn ghost icon" aria-label="Impostazioni"><Ico.more width={22} height={22} /></Link>
       </div>
       <div className="segmented" role="tablist" aria-label="Sezioni">
         <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>Wishlist</button>
