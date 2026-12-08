@@ -109,6 +109,9 @@ export default function MyWishlist() {
             </div>
           ) : (
             <>
+              {items.filter((i) => i.kind !== 'cash').length < 3 && (
+                <p className="glass card sm small center"><b>Inserisci almeno 3 idee regalo.</b> Così chi ti ha pescato sa cosa ti piace.</p>
+              )}
               <BandFilter value={filter} onChange={setFilter} budget={event?.budget_chf} />
               <ItemsByBand items={items} filter={filter} budget={event?.budget_chf} render={(it) => (
                 <ItemCard key={it.id} item={it} actions={<>

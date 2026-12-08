@@ -5,6 +5,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { api, getSupabase } from '@/lib/supabaseClient';
 import { Avatar, Spinner } from '@/components/UI';
 import { GlassIcon, Ico } from '@/components/Icons';
+import SetupBanner from '@/components/SetupBanner';
 import ScratchCard from '@/components/ScratchCard';
 import { useCountdown } from '@/components/Countdown';
 import InstallBanner from '@/components/InstallBanner';
@@ -55,6 +56,8 @@ export default function Home() {
         </div>
         <Link href="/profilo" aria-label="Apri il profilo"><Avatar src={profile.avatar_url} name={profile.display_name} size={44} /></Link>
       </header>
+
+      <SetupBanner />
 
       <div className="home-grid">
         <div className="home-col">

@@ -648,3 +648,9 @@ section > .group-title { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .pot-bar i { transition: none; } }
 @media (prefers-contrast: more) { .pot-bar { box-shadow: inset 0 0 0 2px var(--ink); } }
 
+/* Banner di completamento profilo: fisso in alto, sparisce a 2/2 */
+.setup-banner { position: sticky; top: calc(var(--sat) + 8px); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: var(--ink); margin-bottom: 14px; }
+.setup-banner b { font-size: 17px; }
+.setup-banner .small { font-size: 16px; }
+.setup-count { flex: none; min-width: 52px; text-align: center; padding: 8px 10px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+
