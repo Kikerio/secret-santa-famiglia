@@ -35,7 +35,6 @@ export default function Home() {
   }, []);
   useEffect(() => { loadDraw(); }, [loadDraw]);
 
-  const revealOpen = event?.reveal_at && new Date(event.reveal_at) <= new Date() && event?.drawn_at;
   const firstName = profile.display_name;
 
   function onReveal() {
@@ -129,21 +128,6 @@ export default function Home() {
           iso={event?.lunch_at} place={event?.lunch_location}
           notes={event?.lunch_notes} mapsQuery={event?.lunch_location}
         />
-
-        {event?.drawn_at && (
-          revealOpen ? (
-            <Link href="/svelamento" className="glass banner-reveal bento-wide">
-              <GlassIcon name="sparkle" tone="red" size={40} />
-              <div className="grow"><b>Il Grande Svelamento è aperto</b><div className="small muted">Scopri chi ha pescato chi</div></div>
-              <Ico.chevron className="chev" />
-            </Link>
-          ) : (
-            <div className="glass banner-reveal bento-wide" aria-disabled="true">
-              <GlassIcon name="lock" tone="ink" size={40} />
-              <div className="grow"><b>Grande Svelamento</b><div className="small muted">Si sblocca {dateLong(event?.reveal_at)}</div></div>
-            </div>
-          )
-        )}
 
         <div className="bento-wide"><InstallBanner /></div>
       </div>
