@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Avatar } from './UI';
-import { GlassIcon } from './Icons';
+import { Ico } from './Icons';
 import { celebrate } from '@/lib/celebrate';
 
 // Strati: ghiaccio (canvas) → lettera sigillata → lettera aperta → foglio con il nome.
@@ -37,6 +38,12 @@ function crackSound(vol = 1, delay = 0) {
   const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6000;
   const kg = c.createGain(); kg.gain.setValueAtTime(0.5 * vol, t); kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
   k.connect(hp); hp.connect(kg); kg.connect(c.destination); k.start(t); k.stop(t + 0.04);
+  if (Math.random() < 0.6) {
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 2600 + Math.random() * 1800;
+    const og = c.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.05 * vol, t + 0.005);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5 + Math.random() * 0.3);
+    o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.85);
+  }
 }
 // Tonfo basso del ghiaccio che cede.
 function thumpSound(delay = 0) {
@@ -52,28 +59,50 @@ function shatterSound() {
   thumpSound(0.02);
 }
 
-// Superficie di ghiaccio: gradiente azzurro, bolle, brina e riflessi.
+// Superficie di ghiaccio: venature, bolle, brina, sfumature di profondità.
 function paintIce(c, W, H) {
-  const g = c.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#eefbff'); g.addColorStop(0.45, '#b4e8f7'); g.addColorStop(1, '#5fb9da');
+  const g = c.createLinearGradient(0, 0, W * 0.4, H);
+  g.addColorStop(0, '#f4feff'); g.addColorStop(0.35, '#c4f0fb'); g.addColorStop(0.7, '#8ad6ee'); g.addColorStop(1, '#4aa8d2');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  for (let i = 0; i < 340; i++) {
-    c.fillStyle = `rgba(255,255,255,${(0.1 + Math.random() * 0.4).toFixed(2)})`;
-    c.beginPath(); c.arc(Math.random() * W, Math.random() * H, Math.random() * 1.8 + 0.2, 0, Math.PI * 2); c.fill();
+  // profondità: macchie più chiare e più scure, sfumate
+  for (let i = 0; i < 34; i++) {
+    const x = Math.random() * W, y = Math.random() * H, r = 60 + Math.random() * 200;
+    const rg = c.createRadialGradient(x, y, 0, x, y, r);
+    const light = Math.random() < 0.5;
+    rg.addColorStop(0, light ? 'rgba(255,255,255,0.22)' : 'rgba(20,90,140,0.14)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = rg; c.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  for (let i = 0; i < 26; i++) {
-    c.strokeStyle = `rgba(255,255,255,${(0.12 + Math.random() * 0.25).toFixed(2)})`; c.lineWidth = 0.8;
-    c.beginPath(); c.arc(Math.random() * W, Math.random() * H, 2 + Math.random() * 7, 0, Math.PI * 2); c.stroke();
+  // venature interne
+  for (let i = 0; i < 46; i++) {
+    let x = Math.random() * W, y = Math.random() * H, ang = Math.random() * Math.PI * 2;
+    c.beginPath(); c.moveTo(x, y);
+    for (let k = 0; k < 6; k++) { ang += (Math.random() - 0.5) * 0.5; x += Math.cos(ang) * 30; y += Math.sin(ang) * 30; c.lineTo(x, y); }
+    c.strokeStyle = `rgba(255,255,255,${(0.08 + Math.random() * 0.14).toFixed(2)})`; c.lineWidth = 0.6 + Math.random() * 0.8; c.stroke();
   }
-  const sh = c.createLinearGradient(0, 0, W * 0.7, H * 0.7);
-  sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(0.35, 'rgba(255,255,255,0)');
-  sh.addColorStop(0.6, 'rgba(255,255,255,0.18)'); sh.addColorStop(0.7, 'rgba(255,255,255,0)');
+  // brina fine
+  const dots = Math.min(1600, Math.floor((W * H) / 600));
+  for (let i = 0; i < dots; i++) {
+    c.fillStyle = `rgba(255,255,255,${(0.1 + Math.random() * 0.45).toFixed(2)})`;
+    c.fillRect(Math.random() * W, Math.random() * H, 0.6 + Math.random() * 1.4, 0.6 + Math.random() * 1.4);
+  }
+  // bolle d'aria con riflesso
+  for (let i = 0; i < 44; i++) {
+    const x = Math.random() * W, y = Math.random() * H, r = 1.5 + Math.random() * 6;
+    c.strokeStyle = 'rgba(255,255,255,0.32)'; c.lineWidth = 0.8;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2); c.fill();
+  }
+  // riflesso diagonale della luce
+  const sh = c.createLinearGradient(0, 0, W, H * 0.8);
+  sh.addColorStop(0, 'rgba(255,255,255,0.55)'); sh.addColorStop(0.3, 'rgba(255,255,255,0)');
+  sh.addColorStop(0.55, 'rgba(255,255,255,0.2)'); sh.addColorStop(0.62, 'rgba(255,255,255,0)');
   c.fillStyle = sh; c.fillRect(0, 0, W, H);
+  // bordi scuri verso il fondo, come lo spessore del ghiaccio
   const e = c.createLinearGradient(0, 0, 0, H);
-  e.addColorStop(0, 'rgba(10,80,110,0.25)'); e.addColorStop(0.1, 'rgba(10,80,110,0)');
-  e.addColorStop(0.9, 'rgba(10,80,110,0)'); e.addColorStop(1, 'rgba(10,80,110,0.3)');
+  e.addColorStop(0, 'rgba(10,80,110,0.2)'); e.addColorStop(0.12, 'rgba(10,80,110,0)');
+  e.addColorStop(0.88, 'rgba(10,80,110,0)'); e.addColorStop(1, 'rgba(10,80,110,0.28)');
   c.fillStyle = e; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 3; c.strokeRect(1.5, 1.5, W - 3, H - 3);
 }
 
 // Crepe: ramo che avanza a zig-zag e, ogni tanto, si divide in rami più piccoli.
@@ -106,8 +135,10 @@ function drawCrack(c, lines) {
   lines.forEach((l) => { c.save(); c.translate(0.5, 0.6); path(l); c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 0.6; c.stroke(); c.restore(); });
 }
 
-export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regalo a', startAt = 'ice' }) {
-  const wrapRef = useRef(null);
+const SEAL_STAR = 'M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.4 6.4L12 16.7 6.3 19.9l1.4-6.4-4.8-4.3 6.4-.7z';
+
+export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regalo a', startAt = 'ice', backHref, note }) {
+  const screenRef = useRef(null);
   const canvasRef = useRef(null);
   const s = useRef({ phase: startAt === 'letter' ? 'letter' : 'ice', hits: 0, down: false, lastPt: null, raf: 0, W: 0, H: 0, dpr: 1, tex: null, tctx: null });
   const [phase, setPhase] = useState(s.current.phase);
@@ -123,9 +154,9 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
   }
 
   useEffect(() => {
-    const wrap = wrapRef.current; const cv = canvasRef.current;
-    if (!wrap || !cv) return undefined;
-    const W = wrap.clientWidth, H = wrap.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const screen = screenRef.current; const cv = canvasRef.current;
+    if (!screen || !cv) return undefined;
+    const W = screen.clientWidth, H = screen.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = W * dpr; cv.height = H * dpr;
     const tex = document.createElement('canvas');
     tex.width = W * dpr; tex.height = H * dpr;
@@ -143,9 +174,6 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
     const st = s.current;
     if (st.phase !== 'ice') return;
     drawCrack(st.tctx, genCrack(x, y));
-    st.tctx.beginPath(); st.tctx.arc(x, y, 9, 0, Math.PI * 2);
-    st.tctx.fillStyle = 'rgba(255,255,255,0.8)'; st.tctx.fill();
-    st.tctx.strokeStyle = 'rgba(18,96,134,0.5)'; st.tctx.lineWidth = 1; st.tctx.stroke();
     st.hits += 1;
     crackSound(0.8 + Math.random() * 0.4);
     drawMain();
@@ -158,18 +186,19 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
     shatterSound();
     const { W, H, dpr, tex } = st;
     const cv = canvasRef.current; const c = cv.getContext('2d');
-    const maxR = Math.min(W, H) * 0.62;
-    const N = 11 + ((Math.random() * 4) | 0);
+    const maxR = Math.max(W, H) * 0.7;
+    const N = 13 + ((Math.random() * 5) | 0);
     const angs = Array.from({ length: N }, () => Math.random() * Math.PI * 2).sort((a, b) => a - b);
     const shards = [];
+    const rr = (base, spread) => maxR * (base + Math.random() * spread);
     for (let i = 0; i < N; i++) {
       const a0 = angs[i], a1 = i === N - 1 ? angs[0] + Math.PI * 2 : angs[i + 1];
       const mid = (a0 + a1) / 2, d = (a1 - a0) / 3;
       const p = [[cx, cy],
-        [cx + Math.cos(a0) * maxR * (0.35 + Math.random() * 0.4), cy + Math.sin(a0) * maxR * (0.35 + Math.random() * 0.4)],
-        [cx + Math.cos(a0 + d) * maxR * (0.45 + Math.random() * 0.5), cy + Math.sin(a0 + d) * maxR * (0.45 + Math.random() * 0.5)],
-        [cx + Math.cos(mid) * maxR * (0.5 + Math.random() * 0.5), cy + Math.sin(mid) * maxR * (0.5 + Math.random() * 0.5)],
-        [cx + Math.cos(a1) * maxR * (0.35 + Math.random() * 0.4), cy + Math.sin(a1) * maxR * (0.35 + Math.random() * 0.4)]];
+        [cx + Math.cos(a0) * rr(0.12, 0.3), cy + Math.sin(a0) * rr(0.12, 0.3)],
+        [cx + Math.cos(a0 + d) * rr(0.2, 0.4), cy + Math.sin(a0 + d) * rr(0.2, 0.4)],
+        [cx + Math.cos(mid) * rr(0.3, 0.45), cy + Math.sin(mid) * rr(0.3, 0.45)],
+        [cx + Math.cos(a1) * rr(0.12, 0.3), cy + Math.sin(a1) * rr(0.12, 0.3)]];
       const gx = p.reduce((t, q) => t + q[0], 0) / p.length, gy = p.reduce((t, q) => t + q[1], 0) / p.length;
       shards.push({
         pts: p, cx: gx, cy: gy, ox: 0, oy: 0, rot: 0,
@@ -185,18 +214,20 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
       let alive = false;
       for (const sh of shards) {
         sh.vy += 0.3; sh.ox += sh.vx; sh.oy += sh.vy; sh.rot += sh.vr;
-        if (sh.oy + sh.cy < H + 120) alive = true;
+        if (sh.oy + sh.cy < H + 160) alive = true;
         c.save();
         c.translate(sh.ox + sh.cx, sh.oy + sh.cy); c.rotate(sh.rot); c.translate(-sh.cx, -sh.cy);
         c.beginPath(); sh.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath();
-        c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1; c.stroke();
+        c.shadowColor = 'rgba(0,40,70,0.35)'; c.shadowBlur = 14; c.shadowOffsetY = 6;
+        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.2; c.stroke();
         c.clip();
+        c.shadowColor = 'transparent';
         c.drawImage(tex, 0, 0, W, H);
         c.restore();
       }
       if (frames === 12) crackSound(0.3);
       if (frames === 26) crackSound(0.22);
-      if (alive && frames < 260) { st.raf = requestAnimationFrame(step); }
+      if (alive && frames < 280) { st.raf = requestAnimationFrame(step); }
       else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); setP('letter'); }
     };
     st.raf = requestAnimationFrame(step);
@@ -209,23 +240,28 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
     setP('opening');
     setOpened(true);
     crackSound(0.25);
-    setTimeout(() => { setP('sheet'); celebrate(); }, 900);
+    setTimeout(() => { setP('sheet'); celebrate(); }, 1000);
   }
 
   const iceOn = phase === 'ice' || phase === 'shatter';
   return (
-    <div className="ice-stage" ref={wrapRef}>
-      <div className={`ice-env ${opened ? 'open' : ''} ${iceOn ? '' : 'enter'}`}>
-        <div className="env-body" />
-        <div className="env-sheet">
-          <p className="env-label">{label}</p>
-          <Avatar src={avatarUrl} name={name} size={72} />
-          <b className="env-name">{name}</b>
+    <div className="ice-screen" ref={screenRef}>
+      {backHref && <Link href={backHref} className="ice-back" aria-label="Torna al pannello"><Ico.back width={22} height={22} /></Link>}
+      {note && <p className="ice-note">{note}</p>}
+      <div className="ice-stage">
+        <div className={`ice-env ${opened ? 'open' : ''} ${iceOn ? '' : 'enter'}`}>
+          <div className="env-back" />
+          <div className="env-sheet">
+            <p className="env-label">{label}</p>
+            <Avatar src={avatarUrl} name={name} size={64} />
+            <b className="env-name">{name}</b>
+          </div>
+          <div className="env-pocket" />
+          <div className="env-flap" />
+          <button type="button" className="env-seal" onClick={openLetter} aria-label="Apri la lettera" disabled={phase !== 'letter'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SEAL_STAR} fill="#FFE7A3" stroke="#B88A2E" strokeWidth="0.6" /></svg>
+          </button>
         </div>
-        <div className="env-flap" />
-        <button type="button" className="env-seal" onClick={openLetter} aria-label="Apri la lettera" disabled={phase !== 'letter'}>
-          <GlassIcon name="sparkle" tone="red" size={20} />
-        </button>
       </div>
       <canvas
         ref={canvasRef}
@@ -243,7 +279,7 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
         onPointerMove={(e) => {
           if (!s.current.down || s.current.phase !== 'ice') return;
           const p = pt(e); const l = s.current.lastPt;
-          if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 34) { s.current.lastPt = p; addCrack(p[0], p[1]); }
+          if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 40) { s.current.lastPt = p; addCrack(p[0], p[1]); }
         }}
         onPointerUp={() => { s.current.down = false; }}
         onPointerCancel={() => { s.current.down = false; }}
@@ -251,6 +287,7 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); getAudio(); const { W, H } = s.current; addCrack(W / 2, H / 2); }
         }}
       />
+      {phase === 'ice' && <p className="ice-hint">Colpisci il ghiaccio</p>}
     </div>
   );
 }
