@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
-import { getSupabase } from '@/lib/supabaseClient';
+import { getSupabase, api as apiFetch } from '@/lib/supabaseClient';
 import { Avatar, Spinner } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { Stocking } from '@/components/Illustrations';
@@ -61,6 +61,9 @@ export default function MemberWishlist() {
   const bought = (item) => (api.anonReady ? setReserving({ item, bought: true }) : api.act(item, 'buy'));
 
   async function confirmShare({ item, mine, start }, amount, anonymous) {
+    // blocco: il Babbo Natale non può chiedere una mano sui regali della sua persona
+    try { await apiFetch('/api/share/check', { method: 'POST', body: { item_id: item.id } }); }
+    catch (e) { alert(e.message || 'Non puoi farlo'); return false; }
     // chi chiede una mano su un regalo libero lo prenota: sarà lui a comprarlo
     if (start && !api.claims[item.id] && !(await api.act(item, 'reserve', anonymous))) return false;
     const ok = await pot.save(item.id, amount, anonymous, !!mine);
