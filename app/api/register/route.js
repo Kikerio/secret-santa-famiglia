@@ -2,6 +2,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 import crypto from 'node:crypto';
 import { adminClient, json, fail, syntheticEmail, normalizeUsername, uploadAvatar } from '@/lib/server';
+import { CHRISTMAS_AVATARS, avatarUrl as avatarUrlOf } from '@/lib/avatars';
 
 function safeEqual(a, b) {
   const x = Buffer.from(String(a).trim().toUpperCase());
@@ -42,6 +43,8 @@ export async function POST(req) {
   const admins = (process.env.ADMIN_USERNAMES || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   let avatarUrl = null;
   try { avatarUrl = await uploadAvatar(uid, avatar); } catch {}
+  // chi non carica una foto riceve in automatico un avatar di Natale
+  if (!avatarUrl) avatarUrl = avatarUrlOf(CHRISTMAS_AVATARS[Math.floor(Math.random() * CHRISTMAS_AVATARS.length)]);
 
   const { error: pErr } = await sb.from('profiles').insert({
     id: uid, username, display_name: displayName, avatar_url: avatarUrl, is_admin: admins.includes(username),

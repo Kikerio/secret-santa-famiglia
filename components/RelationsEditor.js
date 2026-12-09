@@ -5,7 +5,8 @@ import { useAuth } from './AuthProvider';
 import { Avatar, Spinner } from './UI';
 import { Ico } from './Icons';
 import { useRelations } from './useRelations';
-import { REL_TYPES, REL_LABEL } from '@/lib/relations';
+import { relLabel } from '@/lib/relations';
+import RelSelect from './RelSelect';
 
 /** "Chi è per te?" — un legame per ogni familiare; il resto si deduce da solo. */
 export default function RelationsEditor() {
@@ -34,10 +35,9 @@ export default function RelationsEditor() {
             <div className="list-row rel-row" key={m.id}>
               <Avatar src={m.avatar_url} name={m.display_name} size={44} />
               <label className="grow" htmlFor={`rel-${m.id}`} style={{ fontWeight: 650 }}>{m.display_name}</label>
-              <select id={`rel-${m.id}`} className="select" value={r?.rel_type || ''} onChange={(e) => rel.set(m.id, e.target.value)}>
-                <option value="">— Scegli —</option>
-                {REL_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-              </select>
+              <div className="grow stack" style={{ gap: 6 }}>
+                <RelSelect id={`rel-${m.id}`} rel={r} onSet={(t, l) => rel.set(m.id, t, l)} />
+              </div>
               {r?.auto && (
                 <div className="rel-auto">
                   <span className="auto-tag">Aggiunta in automatico</span>
@@ -53,7 +53,7 @@ export default function RelationsEditor() {
           <h3 style={{ marginBottom: 6 }}>Ti hanno indicato</h3>
           <p className="small muted">
             {others.map((r, i) => (
-              <span key={r.user_id}>{i > 0 && ', '}<b style={{ color: 'var(--ink)' }}>{name[r.user_id] || 'Qualcuno'}</b> ({REL_LABEL[r.rel_type]?.toLowerCase()})</span>
+              <span key={r.user_id}>{i > 0 && ', '}<b style={{ color: 'var(--ink)' }}>{name[r.user_id] || 'Qualcuno'}</b> ({relLabel({ rel_type: r.rel_type }).toLowerCase()})</span>
             ))}
           </p>
         </div>

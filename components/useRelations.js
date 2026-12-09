@@ -8,6 +8,7 @@ export function useRelations() {
   const toast = useToast();
   const [data, setData] = useState(null);
   const apply = (r) => setData({ supported: !!r.supported, mine: Object.fromEntries((r.mine || []).map((x) => [x.other_id, x])), byOthers: r.byOthers || [] });
+  // etichetta da mostrare: il nome personalizzato, altrimenti quello standard
 
   useEffect(() => {
     api('/api/relations').then(apply).catch((e) => { toast(e.message); apply({}); });
@@ -20,7 +21,7 @@ export function useRelations() {
 
   return {
     data,
-    set: (otherId, type) => send({ other_id: otherId, rel_type: type }),
+    set: (otherId, type, custom_label) => send({ other_id: otherId, rel_type: type, custom_label: custom_label || '' }),
     remove: (otherId) => send({ other_id: otherId, action: 'delete' }, 'Relazione eliminata'),
   };
 }

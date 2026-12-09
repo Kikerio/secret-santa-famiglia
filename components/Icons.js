@@ -2,6 +2,7 @@
 const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
 
 export const Ico = {
+  sack: (p) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M9 3.5h6l-1.2 3.2C17.5 8.8 19.5 11.4 19.5 15c0 3.3-2.9 5.5-7.5 5.5S4.5 18.3 4.5 15c0-3.6 2-6.2 5.7-8.3z" /><path d="M9 3.5c.5 1 2 1.6 3 1.6s2.5-.6 3-1.6" /><path d="M9.5 13.2c.8.6 1.6.9 2.5.9s1.7-.3 2.5-.9" /></svg>),
   home: (p) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M3.5 10.5 12 3.8l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z" /></svg>),
   gift: (p) => (<svg viewBox="0 0 24 24" {...base} {...p}><rect x="3.5" y="8.5" width="17" height="4" rx="1.2" /><path d="M5 12.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7M12 8.5V21" /><path d="M12 8.5S10.8 3.5 8.2 4.1C6 4.6 6.6 8.5 12 8.5zM12 8.5s1.2-5 3.8-4.4c2.2.5 1.6 4.4-3.8 4.4z" /></svg>),
   family: (p) => (<svg viewBox="0 0 24 24" {...base} {...p}><circle cx="8" cy="8" r="3" /><circle cx="16.5" cy="9" r="2.5" /><path d="M2.8 19.5c.6-3.2 2.7-5 5.2-5s4.6 1.8 5.2 5M13.6 15.2c.9-.6 1.9-.9 2.9-.9 2.2 0 3.9 1.6 4.4 4.7" /></svg>),

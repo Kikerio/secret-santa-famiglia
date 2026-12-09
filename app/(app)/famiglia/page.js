@@ -6,7 +6,8 @@ import { getSupabase } from '@/lib/supabaseClient';
 import { Avatar, Spinner, Sheet, Switch, useToast } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { useRelations } from '@/components/useRelations';
-import { REL_TYPES, REL_LABEL } from '@/lib/relations';
+import { relLabel } from '@/lib/relations';
+import RelSelect from '@/components/RelSelect';
 
 const flat = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -101,7 +102,7 @@ export default function Family() {
         </Link>
         {rel.data && (
           <button type="button" className="rel-line" onClick={() => setPerson(m)} aria-label={r ? `${m.display_name}: ${REL_LABEL[r.rel_type]}. Modifica il legame` : `Indica chi è ${m.display_name} per te`}>
-            <span className={r ? 'rel-name' : 'rel-name none'}>{r ? REL_LABEL[r.rel_type] : 'Chi è per te?'}</span>
+            <span className={r ? 'rel-name' : 'rel-name none'}>{r ? relLabel(r) : 'Chi è per te?'}</span>
             {r?.auto && <span className="auto-tag">Aggiunta in automatico</span>}
             <Ico.edit width={18} height={18} />
           </button>
@@ -163,10 +164,7 @@ export default function Family() {
         <div className="stack">
           <div className="field">
             <label htmlFor="prel">Chi è per te?</label>
-            <select id="prel" className="select" value={current?.rel_type || ''} onChange={(e) => rel.set(person.id, e.target.value)}>
-              <option value="">— Scegli —</option>
-              {REL_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-            </select>
+            <RelSelect id="prel" rel={current} onSet={(t, l) => rel.set(person.id, t, l)} />
             {current?.auto && <span className="auto-tag">Aggiunta in automatico</span>}
           </div>
           {current && <button type="button" className="btn ghost block" onClick={() => (rel.data.supported ? rel.remove(person.id) : rel.set(person.id, ''))}><Ico.trash width={20} height={20} /> Elimina questo legame</button>}

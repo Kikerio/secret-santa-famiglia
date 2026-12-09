@@ -9,9 +9,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Le mie relazioni (mai quelle tra altre persone). */
 async function mine(me) {
   const { supported, manual, all } = await loadRelations();
+  // nome personalizzato: se la migrazione 004 non c'è ancora, la colonna manca e si ignora
+  const { data: labels } = await adminClient().from('relationships').select('user_id, other_id, custom_label').eq('user_id', me);
+  const label = Object.fromEntries((labels || []).filter((x) => x.custom_label).map((x) => [x.other_id, x.custom_label]));
   return {
     supported,
-    mine: all.filter((r) => r.user_id === me).map((r) => ({ other_id: r.other_id, rel_type: r.rel_type, auto: r.auto })),
+    mine: all.filter((r) => r.user_id === me).map((r) => ({ other_id: r.other_id, rel_type: r.rel_type, auto: r.auto, custom_label: label[r.other_id] || null })),
     byOthers: manual.filter((r) => r.other_id === me).map((r) => ({ user_id: r.user_id, rel_type: r.rel_type })),
   };
 }
@@ -31,6 +34,7 @@ export async function POST(req) {
   if (!UUID.test(other) || other === profile.id) return fail('Persona non valida');
   const type = String(b.rel_type || '');
   if (type && !REL_TYPES.some((t) => t.id === type)) return fail('Legame non valido');
+  const custom = type === 'altro' ? String(b.custom_label || '').trim().slice(0, 30) : '';
   const sb = adminClient();
   const [user_a, user_b] = [profile.id, other].sort();
   const own = () => sb.from('relationships').delete().eq('user_id', profile.id).eq('other_id', other);
@@ -39,7 +43,10 @@ export async function POST(req) {
     res = await sb.from('relationship_blocks').upsert({ user_a, user_b, created_by: profile.id });
     if (!res.error) res = await own();
   } else if (type) {
-    res = await sb.from('relationships').upsert({ user_id: profile.id, other_id: other, rel_type: type });
+    const row = { user_id: profile.id, other_id: other, rel_type: type };
+    if (custom) row.custom_label = custom;
+    res = await sb.from('relationships').upsert(row);
+    if (res.error && type !== 'altro') res = await sb.from('relationships').upsert({ user_id: profile.id, other_id: other, rel_type: type });
     // una scelta fatta a mano riattiva la coppia; senza migrazione 002 la tabella non esiste
     if (!res.error) await sb.from('relationship_blocks').delete().eq('user_a', user_a).eq('user_b', user_b);
   } else res = await own();
