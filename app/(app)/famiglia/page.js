@@ -80,7 +80,7 @@ export default function Family() {
   let sections = [{ id: 'all', title: null, members: found }];
   if (groups?.length) {
     sections = groups.map((g) => ({ id: g.id, title: g.name, members: found.filter((m) => inGroup(g.id, m.id)) }));
-    sections.push({ id: 'none', title: 'Senza famiglia', members: found.filter((m) => !links.some((l) => l.user_id === m.id)) });
+    sections.push({ id: 'others', title: 'Partner e altri', members: found.filter((m) => !links.some((l) => l.user_id === m.id)) });
     sections = sections.filter((s) => s.members.length);
   }
   const mineNames = (groups || []).filter((g) => inGroup(g.id, profile.id)).map((g) => g.name);
@@ -126,10 +126,14 @@ export default function Family() {
           )}
           {found.length === 0 && <p className="muted center">Nessuno con questo nome.</p>}
           {sections.map((s) => (
-            <section key={s.id} aria-label={s.title || 'Familiari'}>
-              {s.title && <h2 className="group-title">{s.title}</h2>}
-              {s.members.length > 0 && <ul className="glass group">{s.members.map(row)}</ul>}
-            </section>
+            s.title ? (
+              <details key={s.id} className="glass card family-drop" open={!!q.trim()}>
+                <summary><span className="grow"><b>{s.title}</b></span><span className="small muted">{s.members.length} {s.members.length === 1 ? 'persona' : 'persone'}</span></summary>
+                <ul className="group family-list">{s.members.map(row)}</ul>
+              </details>
+            ) : (
+              <section key={s.id} aria-label="Familiari"><ul className="glass group">{s.members.map(row)}</ul></section>
+            )
           ))}
         </>
       )}

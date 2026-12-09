@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { adminClient, json, fail, requireUser, activeEvent, loadPairs } from '@/lib/server';
 
 export async function GET(req) {
-  const { error } = await requireUser(req);
+  const { profile: me, error } = await requireUser(req);
   if (error) return error;
   const ev = await activeEvent();
   if (!ev || !ev.drawn_at) return json({ status: 'no-draw' });
@@ -24,5 +24,9 @@ export async function GET(req) {
     while (cur && !seen.has(cur)) { seen.add(cur); chain.push(P[cur] || { id: cur, display_name: '?' }); cur = next.get(cur); }
     chains.push(chain);
   }
-  return json({ status: 'open', chains });
+  // Solo il mio Babbo Natale: nessun altro abbinamento in questa risposta.
+  const mineSanta = pairs.find((p) => p.receiver === me.id);
+  const santaRow = mineSanta ? P[mineSanta.giver] : null;
+  const mySanta = santaRow ? { id: santaRow.id, display_name: santaRow.display_name, avatar_url: santaRow.avatar_url } : null;
+  return json({ status: 'open', chains, mySanta });
 }

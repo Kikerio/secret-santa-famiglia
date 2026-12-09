@@ -5,7 +5,7 @@ import { vibrate } from '@/lib/format';
 const THRESHOLD = 0.55;
 
 /** Lamina "aurora" rossa e verde da grattare (canvas). */
-export default function ScratchCard({ children, onReveal }) {
+export default function ScratchCard({ children, onReveal, variant = 'aurora', label = 'Gratta qui', sub = 'Scopri chi hai pescato' }) {
   const wrap = useRef(null);
   const canvas = useRef(null);
   const last = useRef(null);
@@ -20,8 +20,9 @@ export default function ScratchCard({ children, onReveal }) {
     const { width, height } = w.getBoundingClientRect();
     c.width = Math.round(width * dpr); c.height = Math.round(height * dpr);
     const ctx = c.getContext('2d');
-    paintFoil(ctx, c.width, c.height, dpr);
-  }, []);
+    if (variant === 'ice') paintIce(ctx, c.width, c.height, dpr, label, sub);
+    else paintFoil(ctx, c.width, c.height, dpr);
+  }, [variant, label, sub]);
 
   function pos(e) {
     const r = canvas.current.getBoundingClientRect();
@@ -85,6 +86,27 @@ export default function ScratchCard({ children, onReveal }) {
       )}
     </div>
   );
+}
+
+function paintIce(ctx, w, h, dpr, label, sub) {
+  // neve e ghiaccio: bianco freddo con venature azzurre e fiocchi
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, '#EEF5FA'); g.addColorStop(1, '#D6E6F1');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) {
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, (1 + Math.random() * 2.6) * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(120,160,190,0.25)'; ctx.lineWidth = dpr;
+  for (let i = 0; i < 14; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 90 * dpr, y + (Math.random() - 0.5) * 90 * dpr); ctx.stroke();
+  }
+  const font = '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+  ctx.fillStyle = '#C20F2C'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${30 * dpr}px ${font}`; ctx.fillText(label, w / 2, h / 2 - 10 * dpr);
+  ctx.font = `400 ${17 * dpr}px ${font}`; ctx.fillStyle = '#0B6E48'; ctx.fillText(sub, w / 2, h / 2 + 26 * dpr);
 }
 
 function paintFoil(ctx, w, h, dpr) {

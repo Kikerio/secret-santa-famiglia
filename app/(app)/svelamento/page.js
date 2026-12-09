@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import ScratchCard from '@/components/ScratchCard';
 import Link from 'next/link';
 import { api } from '@/lib/supabaseClient';
 import { Avatar, Spinner } from '@/components/UI';
@@ -10,9 +11,33 @@ import { dateLong } from '@/lib/format';
 
 export default function Reveal() {
   const [data, setData] = useState(null);
+  const [stage, setStage] = useState('ice'); // ice → letter
+  const [full, setFull] = useState(false);
   useEffect(() => {
     api('/api/reveal').then((d) => { setData(d); if (d.status === 'open') setTimeout(celebrate, 300); }).catch(() => setData({ status: 'error' }));
   }, []);
+  if (data?.status === 'open' && data.mySanta && !full) {
+    return (
+      <div className="reveal-screen" role="dialog" aria-modal="true" aria-label="Il Grande Svelamento">
+        <h1 className="reveal-title">Il Grande Svelamento</h1>
+        <p className="reveal-sub">Rompi il ghiaccio per scoprire il tuo Babbo Natale segreto</p>
+        {stage === 'ice' ? (
+          <ScratchCard variant="ice" label="Rompi il ghiaccio" sub="Passa il dito o il mouse" onReveal={() => setStage('letter')}>
+            <div className="reveal-letter-closed" aria-hidden="true" />
+          </ScratchCard>
+        ) : (
+          <div className="letter-open" aria-live="polite">
+            <div className="letter-card">
+              <p className="small muted">Il tuo Babbo Natale segreto è</p>
+              <Avatar src={data.mySanta.avatar_url} name={data.mySanta.display_name} size={92} />
+              <b className="letter-name">{data.mySanta.display_name}</b>
+            </div>
+            <button type="button" className="btn primary block" onClick={() => setFull(true)}>Vai alla pagina dello svelamento</button>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="stack">
       <div className="row">
