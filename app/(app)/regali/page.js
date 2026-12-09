@@ -23,6 +23,8 @@ export default function Regali() {
   const [people, setPeople] = useState([]);
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [invites, setInvites] = useState([]);
+  const [shares, setShares] = useState([]);
 
   const load = useCallback(async () => {
     const sb = getSupabase();
@@ -31,6 +33,9 @@ export default function Regali() {
       sb.from('gift_plans').select('*').order('created_at'),
     ]);
     setPeople(p.data || []);
+    const [inv, sh] = await Promise.all([sb.rpc('my_invites'), sb.rpc('my_shares')]);
+    setInvites(inv.error ? [] : inv.data || []);
+    setShares(sh.error ? [] : sh.data || []);
     if (g.error) { setPlans([]); return toast('Lista regali non ancora attiva (migrazione 004)'); }
     setPlans(g.data || []);
   }, [profile.id, toast]);
@@ -50,6 +55,11 @@ export default function Regali() {
     return [...m.values()];
   }, [plans]);
   const total = (plans || []).reduce((s, x) => s + Number(x.price_chf || 0), 0);
+  const sharesTotal = shares.reduce((s, x) => s + Number(x.my_share || 0), 0);
+  async function answer(inv, accept) {
+    try { await api('/api/invites/respond', { method: 'POST', body: { invite_id: inv.id, accept } }); toast(accept ? 'Ti sei unito alla spesa divisa ✓' : 'Invito rifiutato'); load(); }
+    catch (e) { toast(e.message || 'Non riuscito, riprova'); }
+  }
   const delivered = (plans || []).filter((x) => x.status === 'consegnato').length;
 
   async function save(e) {
@@ -95,9 +105,36 @@ export default function Regali() {
 
       {plans && (
         <>
+          {invites.length > 0 && (
+            <section className="glass card stack" aria-labelledby="inv-h">
+              <h2 id="inv-h">Ti chiedono una mano</h2>
+              {invites.map((x) => (
+                <div key={x.id} className="stack" style={{ gap: 8 }}>
+                  <p className="small"><b>{x.inviter_name}</b> ti invita a dividere “{x.item_title}” per {x.owner_name}.</p>
+                  <div className="row" style={{ gap: 8 }}>
+                    <button type="button" className="btn primary grow" onClick={() => answer(x, true)}>Accetto</button>
+                    <button type="button" className="btn ghost grow" onClick={() => answer(x, false)}>Rifiuto</button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {shares.length > 0 && (
+            <section className="glass card stack" aria-labelledby="sh-h">
+              <div className="row"><h2 id="sh-h" className="grow">Regali divisi</h2><span className="small muted">La tua quota: <b>{chf(sharesTotal)}</b></span></div>
+              {shares.map((x) => (
+                <div key={x.item_id} className="stack" style={{ gap: 4, borderTop: '1px solid var(--sep)', paddingTop: 10 }}>
+                  <div className="row"><span className="grow"><b>{x.item_title}</b> <span className="small muted">per {x.owner_name}</span></span><b>{chf(x.my_share)}</b></div>
+                  <p className="small muted">Regalo diviso{(x.co_givers || []).length ? ` con ${x.co_givers.join(', ')}` : ''} · totale {chf(x.price_chf)}</p>
+                </div>
+              ))}
+            </section>
+          )}
+
           <div className="glass card row">
             <span className="grow"><b>Totale</b><span className="small muted"> · {plans.length} {plans.length === 1 ? 'regalo' : 'regali'} · {delivered} consegnati</span></span>
-            <b style={{ fontSize: 22 }}>{chf(total)}</b>
+            <b style={{ fontSize: 22 }}>{chf(total + sharesTotal)}</b>
           </div>
           <button type="button" className="btn primary block" onClick={() => setForm({ ...EMPTY })}>+ Aggiungi regalo</button>
 

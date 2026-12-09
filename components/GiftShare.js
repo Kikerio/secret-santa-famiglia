@@ -15,7 +15,7 @@ export function GiftStatus({ claim, share }) {
  * lo prendo io · l'ho già comprato · chiedo una mano (spesa divisa).
  * `canShare` è vero solo con la migrazione 003.
  */
-export default function GiftActions({ item, claim, share, canShare, claims, pot, onReserve, onBought, onShare, onAnonymous, onCancel }) {
+export default function GiftActions({ item, claim, share, canShare, claims, pot, onReserve, onBought, onShare, onInvite, onAnonymous, onCancel }) {
   const busy = claims.busyId === item.id || pot.busy;
   const mine = share.find((p) => p.mine);
   const shared = share.length > 0;
@@ -36,6 +36,7 @@ export default function GiftActions({ item, claim, share, canShare, claims, pot,
           {btn('Lo prendo io', () => onReserve(item), 'primary')}
           {btn('L’ho già comprato', () => onBought(item))}
           {canShare && btn('Chiedo una mano', () => onShare({ item, share, start: true }))}
+          {canShare && onInvite && btn('Chiedo una mano a…', () => onInvite(item))}
         </>
       )}
 

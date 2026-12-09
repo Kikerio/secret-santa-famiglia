@@ -11,6 +11,7 @@ import { BandFilter, ItemsByBand, ItemCard, IdentikitView } from '@/components/W
 import { useClaims, ReserveSheet, CashCard } from '@/components/Claims';
 import GiftActions, { GiftStatus } from '@/components/GiftShare';
 import { usePledges, PotCard, PledgeSheet } from '@/components/Pots';
+import InviteSheet from '@/components/InviteSheet';
 import { PRICE_BANDS } from '@/lib/format';
 
 export default function MemberWishlist() {
@@ -25,6 +26,7 @@ export default function MemberWishlist() {
   const [reserving, setReserving] = useState(null); // { item, bought }
   const own = id === profile.id;
   const [pledging, setPledging] = useState(null); // { item, share, mine, start }
+  const [inviting, setInviting] = useState(null); // item a cui chiedere una mano a persone scelte
   const pot = usePledges(id, !own, profile.id);
   const api = useClaims(id, (items || []).map((x) => x.id), profile.id);
 
@@ -88,7 +90,7 @@ export default function MemberWishlist() {
     const share = shareOf(it);
     return <ItemCard key={it.id} item={it} dim={!!c && !c.mine && !share.length} status={<GiftStatus claim={c} share={share} />}
       actions={<GiftActions item={it} claim={c} share={share} canShare={!!pot.pledges} claims={api} pot={pot}
-        onReserve={reserve} onBought={bought} onShare={setPledging} onAnonymous={setAnonymous} onCancel={cancel} />} />;
+        onReserve={reserve} onBought={bought} onShare={setPledging} onInvite={setInviting} onAnonymous={setAnonymous} onCancel={cancel} />} />;
   };
 
   return (
@@ -141,6 +143,7 @@ export default function MemberWishlist() {
         </>
       )}
       <PledgeSheet target={pledging} onClose={() => setPledging(null)} onConfirm={confirmShare} busy={pot.busy} />
+      <InviteSheet item={inviting} onClose={() => setInviting(null)} onSent={() => api.reload?.()} />
       <ReserveSheet item={reserving?.item} bought={reserving?.bought} onClose={() => setReserving(null)}
         onConfirm={(it, anon) => { const action = reserving.bought ? 'buy' : 'reserve'; setReserving(null); api.act(it, action, anon); }} />
     </div>
