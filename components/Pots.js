@@ -41,17 +41,17 @@ export function usePledges(ownerId, enabled, me) {
     const { error } = await query;
     setBusy(false);
     if (!error) vibrate(10);
-    toast(error ? 'Non riuscito, riprova' : ok);
+    toast(error ? (error.message || 'Non riuscito, riprova') : ok);
     await load();
     return !error;
   }
-  const table = () => getSupabase().from('pledges');
-  const save = (itemId, amount, anonymous, exists) => run(
-    exists
-      ? table().update({ amount_chf: amount, anonymous }).eq('item_id', itemId).eq('user_id', me)
-      : table().insert({ item_id: itemId, user_id: me, amount_chf: amount, anonymous }),
-    'Contributo salvato ✓');
-  const remove = (itemId) => run(table().delete().eq('item_id', itemId).eq('user_id', me), 'Contributo tolto');
+  // i contributi passano dal server, che controlla il blocco "Chiedo una mano"
+  const callPledge = async (method, body) => {
+    try { await api('/api/pledges', { method, body }); return { error: null }; }
+    catch (e) { return { error: e }; }
+  };
+  const save = (itemId, amount, anonymous) => run(callPledge('POST', { item_id: itemId, amount_chf: amount, anonymous }), 'Contributo salvato ✓');
+  const remove = (itemId) => run(callPledge('DELETE', { item_id: itemId }), 'Contributo tolto');
 
   return { pledges, loaded, busy, save, remove, reload: load };
 }

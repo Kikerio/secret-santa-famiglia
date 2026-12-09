@@ -202,7 +202,7 @@ function NotesCard() {
       {notes === null ? <Spinner /> : notes.length === 0
         ? <p className="small muted">Nessun messaggio per ora.</p>
         : notes.map((n) => (
-          <p key={n.id} className="note-line small"><b>{n.kind === 'partner' ? 'Dal partner di famiglia' : 'Dal gruppo'}:</b> {n.body}</p>
+          <p key={n.id} className="note-line small"><b>{n.mine ? 'Scritto da te' : n.kind === 'partner' ? 'Dal partner di famiglia' : 'Dal gruppo'}:</b> {n.body}</p>
         ))}
       <Sheet open={open} onClose={() => setOpen(false)} title="Messaggio anonimo">
         <form className="stack" onSubmit={send}>
