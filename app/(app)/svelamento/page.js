@@ -47,20 +47,17 @@ export default function Reveal() {
       {!data ? <Spinner /> : data.status === 'open' ? (
         <>
           <div className="hero" style={{ margin: '0 0 6px' }}><GiftHero /><p>Ecco chi ha pescato chi!</p></div>
-          {data.chains.map((chain, ci) => (
-            <ol key={ci} className="glass card chain cascade" aria-label={`Catena ${ci + 1}`} style={{ listStyle: 'none', margin: 0 }}>
-              {[...chain, chain[0]].map((p, i) => (
-                <li key={i} style={{ width: '100%' }}>
-                  {i > 0 && <div className="chain-arrow center row" aria-hidden="true">↓</div>}
-                  <div className="chain-node">
-                    <Avatar src={p.avatar_url} name={p.display_name} size={46} />
-                    <b className="grow">{p.display_name}</b>
-                    {i < chain.length && <span className="sr-only">fa il regalo a {chain[(i + 1) % chain.length].display_name}</span>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ))}
+          {data.mySanta ? (
+            <div className="letter-open">
+              <div className="letter-card">
+                <p className="small muted">Il tuo Babbo Natale segreto è</p>
+                <Avatar src={data.mySanta.avatar_url} name={data.mySanta.display_name} size={92} />
+                <b className="letter-name">{data.mySanta.display_name}</b>
+              </div>
+            </div>
+          ) : (
+            <p className="small muted center">Nessun abbinamento per te in questa estrazione.</p>
+          )}
         </>
       ) : (
         <div className="glass card empty">
