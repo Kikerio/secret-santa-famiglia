@@ -696,3 +696,13 @@ section > .group-title { margin-top: 6px; }
 .info dt { color: var(--ink-2); font-size: 14px; }
 .info dd { margin: 0; font-weight: 600; }
 @media (max-width: 360px) { .bento-box .big { font-size: 28px; } }
+
+/* Box Scambio e Pranzo: stile come il countdown */
+.info-box { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 24px; align-items: flex-start; }
+.info-top { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.info-top .k { font-size: 16px; font-weight: 600; color: var(--ink-2); }
+.stat .big.days.info-time { font-size: clamp(52px, 16vw, 72px); }
+.info-date { font-size: 17px; font-weight: 600; text-transform: capitalize; }
+.info-place { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink-2); }
+.info-notes { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.info-box .btn { margin-top: 10px; align-self: stretch; }

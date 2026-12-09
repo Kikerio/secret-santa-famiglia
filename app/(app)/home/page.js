@@ -39,7 +39,6 @@ export default function Home() {
     api('/api/draw/scratch', { method: 'POST' }).catch(() => {});
   }
 
-  const mapsUrl = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 
   return (
     <div className="home">
@@ -97,24 +96,17 @@ export default function Home() {
           <span className="unit">al massimo</span>
         </div>
 
-        <section className="glass card bento-wide" aria-labelledby="ev-title">
-          <h2 id="ev-title" className="bento-title">Lo scambio</h2>
-          <dl className="info">
-            <div><dt>Quando</dt><dd>{event?.exchange_at ? `${dateLong(event.exchange_at)}` : 'Da definire'}</dd></div>
-            <div><dt>Dove</dt><dd>{event?.location || 'Da definire'}</dd></div>
-          </dl>
-          {event?.location && <a className="btn ghost block" href={mapsUrl(event.location)} target="_blank" rel="noopener noreferrer">Apri in Google Maps</a>}
-        </section>
+        <EventInfo
+          id="ev-title" icon="gift" tone="red" label="Lo scambio"
+          iso={event?.exchange_at} place={event?.location}
+          mapsQuery={event?.location}
+        />
 
-        <section className="glass card bento-wide" aria-labelledby="lunch-title">
-          <h2 id="lunch-title" className="bento-title">Il pranzo</h2>
-          <dl className="info">
-            <div><dt>Quando</dt><dd>{event?.lunch_at ? `${dateLong(event.lunch_at)}` : 'Da definire'}</dd></div>
-            <div><dt>Dove</dt><dd>{event?.lunch_location || 'Da definire'}</dd></div>
-            {event?.lunch_notes && <div><dt>Note</dt><dd>{event.lunch_notes}</dd></div>}
-          </dl>
-          {event?.lunch_location && <a className="btn ghost block" href={mapsUrl(event.lunch_location)} target="_blank" rel="noopener noreferrer">Apri in Google Maps</a>}
-        </section>
+        <EventInfo
+          id="lunch-title" icon="home" tone="green" label="Il pranzo"
+          iso={event?.lunch_at} place={event?.lunch_location}
+          notes={event?.lunch_notes} mapsQuery={event?.lunch_location}
+        />
 
         {event?.drawn_at && (
           revealOpen ? (
@@ -134,6 +126,24 @@ export default function Home() {
         <div className="bento-wide"><InstallBanner /></div>
       </div>
     </div>
+  );
+}
+
+function EventInfo({ id, icon, tone, label, iso, place, notes, mapsQuery }) {
+  const time = iso ? new Date(iso).toLocaleTimeString('it-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }) : null;
+  const date = iso ? new Date(iso).toLocaleDateString('it-CH', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Zurich' }) : 'Data da definire';
+  return (
+    <section className="glass stat info-box bento-wide" aria-labelledby={id}>
+      <div className="info-top">
+        <GlassIcon name={icon} tone={tone} size={40} />
+        <span className="k" id={id}>{label}</span>
+      </div>
+      <span className="big days info-time">{time || '—'}</span>
+      <span className="info-date">{date}</span>
+      <span className="info-place"><Ico.pin width={18} height={18} aria-hidden="true" /> {place || 'Luogo da definire'}</span>
+      {notes && <p className="info-notes">{notes}</p>}
+      {mapsQuery && <a className="btn ghost block" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`} target="_blank" rel="noopener noreferrer">Apri in Google Maps</a>}
+    </section>
   );
 }
 
