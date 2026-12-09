@@ -91,9 +91,9 @@ export default function Home() {
         </section>
 
         <Days target={event?.exchange_at} />
-        <div className="glass bento-box" aria-label="Budget">
+        <div className="glass stat bento-box" aria-label="Budget">
           <span className="k">Budget</span>
-          <span className="big">{event?.budget_chf ? `${Math.floor(Number(event.budget_chf))} Fr.` : '—'}</span>
+          <span className="big days budget-amt">{event?.budget_chf ? `${Math.floor(Number(event.budget_chf))} Fr.` : '—'}</span>
           <span className="unit">al massimo</span>
         </div>
 
@@ -141,7 +141,7 @@ function Days({ target }) {
   const c = useCountdown(target);
   const today = c && c.ms === 0;
   return (
-    <div className="glass bento-box" role="timer" aria-label={c ? `Mancano ${c.d} giorni allo scambio` : 'Data da definire'}>
+    <div className="glass stat bento-box" role="timer" aria-label={c ? `Mancano ${c.d} giorni allo scambio` : 'Data da definire'}>
       <span className="k">Mancano</span>
       <span className={`big days ${c && c.d > 99 ? 'long' : ''}`}>{!c ? '—' : today ? '0' : c.d}</span>
       <span className="unit">{!c ? 'data da definire' : today ? 'È oggi!' : c.d === 1 ? 'giorno' : 'giorni'}</span>

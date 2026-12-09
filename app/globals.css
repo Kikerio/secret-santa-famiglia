@@ -534,6 +534,7 @@ body { background: transparent; }
   background: linear-gradient(105deg, var(--days-1) 34%, var(--days-2) 66%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .stat .big.days.long { font-size: clamp(52px, 16vw, 80px); }
+.stat .big.days.budget-amt { font-size: clamp(40px, 12vw, 56px); letter-spacing: -0.04em; }
 
 @media (prefers-reduced-motion: reduce) {
   .aurora i, .hero-card::before, .receiver-card::before, .scratch .under::before { animation: none !important; }
