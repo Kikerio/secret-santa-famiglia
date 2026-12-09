@@ -120,9 +120,8 @@ export default function Admin() {
           <div className="ok-box">✓ Fatta {dateLong(data.event.drawn_at)} · {data.drawCount} abbinamenti · {data.scratched} hanno già grattato</div>
         ) : <p className="small muted">Non ancora fatta. Partecipanti attivi: <b className="num">{participants.length}</b>.</p>}
         <p className="tiny">Gli abbinamenti sono cifrati: nemmeno tu puoi vederli prima dello Svelamento.</p>
-        {revealPassed ? <p className="small muted">Lo svelamento è già avvenuto: l’estrazione è chiusa.</p> : (
-          <SlideToConfirm label={data.event?.drawn_at ? 'Scorri per ripetere' : 'Scorri per estrarre'} onConfirm={() => { setDrawErr(''); setConfirm(true); }} disabled={participants.length < 3} />
-        )}
+        <SlideToConfirm label={data.event?.drawn_at ? 'Scorri per ripetere' : 'Scorri per estrarre'} onConfirm={() => { setDrawErr(''); setConfirm(true); }} disabled={participants.length < 3 || revealPassed} />
+        {revealPassed && <p className="tiny">La data dello Svelamento è già passata, quindi non si può estrarre. Per estrarre, sposta la data nel form Evento più in basso.</p>}
         {participants.length < 3 && <p className="tiny">Servono almeno 3 partecipanti.</p>}
       </section>
 
