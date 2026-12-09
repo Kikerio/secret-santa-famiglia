@@ -11,52 +11,119 @@ import { celebrate } from '@/lib/celebrate';
 const HITS_TO_SHATTER = 9;
 
 let audioCtx = null;
+let noiseCache = null;
 function getAudio() {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
-function noiseBuffer(c, dur) {
-  const b = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * dur)), c.sampleRate);
-  const d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  return b;
+// Un unico buffer di rumore riusato, creato una volta sola.
+function noise(c) {
+  if (!noiseCache || noiseCache.sampleRate !== c.sampleRate) {
+    const b = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseCache = b;
+  }
+  return noiseCache;
 }
-// Scricchiolio secco: rumore filtrato + un tic acuto.
-function crackSound(vol = 1, delay = 0) {
+function rnd(a, b) { return a + Math.random() * (b - a); }
+
+// 1) Schianto netto: rumore filtrato in banda stretta + tic acuto.
+function sharpCrack(vol = 1, delay = 0) {
   const c = getAudio(); if (!c) return;
   const t = c.currentTime + delay;
-  const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.3);
-  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1600 + Math.random() * 3800; bp.Q.value = 1.4;
+  const s1 = c.createBufferSource(); s1.buffer = noise(c);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(1800, 4200); bp.Q.value = rnd(1.2, 2.2);
   const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.9 * vol, t + 0.003);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16 + Math.random() * 0.1);
-  s.connect(bp); bp.connect(g); g.connect(c.destination); s.start(t); s.stop(t + 0.3);
-  const k = c.createBufferSource(); k.buffer = noiseBuffer(c, 0.04);
-  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6000;
-  const kg = c.createGain(); kg.gain.setValueAtTime(0.5 * vol, t); kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-  k.connect(hp); hp.connect(kg); kg.connect(c.destination); k.start(t); k.stop(t + 0.04);
-  if (Math.random() < 0.6) {
-    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 2600 + Math.random() * 1800;
-    const og = c.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.05 * vol, t + 0.005);
-    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5 + Math.random() * 0.3);
-    o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.85);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * vol, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + rnd(0.12, 0.2));
+  s1.connect(bp); bp.connect(g); g.connect(c.destination); s1.start(t, Math.random() * 0.5, 0.3);
+}
+// 2) Crepitio: tanti piccoli scricchiolii ravvicinati, come la crepa che si allarga.
+function crepitio(vol = 1, delay = 0) {
+  const c = getAudio(); if (!c) return;
+  const n = 7 + ((Math.random() * 8) | 0);
+  let t = c.currentTime + delay;
+  for (let i = 0; i < n; i++) {
+    const s1 = c.createBufferSource(); s1.buffer = noise(c);
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = rnd(2500, 6000);
+    const g = c.createGain(); const amp = vol * rnd(0.25, 0.7) * (1 - i / (n + 4));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.001);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + rnd(0.02, 0.05));
+    s1.connect(hp); hp.connect(g); g.connect(c.destination); s1.start(t, Math.random() * 0.5, 0.06);
+    t += rnd(0.022, 0.09);
   }
 }
-// Tonfo basso del ghiaccio che cede.
-function thumpSound(delay = 0) {
+// 3) Boato profondo: il ghiaccio che cede sotto, con un gemito in discesa.
+function rumble(vol = 1, delay = 0) {
   const c = getAudio(); if (!c) return;
   const t = c.currentTime + delay;
-  const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.5);
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
-  const g = c.createGain(); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-  s.connect(lp); lp.connect(g); g.connect(c.destination); s.start(t); s.stop(t + 0.5);
+  const o = c.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(rnd(95, 115), t); o.frequency.exponentialRampToValueAtTime(rnd(38, 50), t + 0.75);
+  const og = c.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.55 * vol, t + 0.02);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.95);
+  const s1 = c.createBufferSource(); s1.buffer = noise(c);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+  const ng = c.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.7 * vol, t + 0.01);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  s1.connect(lp); lp.connect(ng); ng.connect(c.destination); s1.start(t, Math.random() * 0.5, 0.7);
 }
+// Scintilla di vetro (cocci che tintinnano): ping acuto e breve.
+function glassPing(freq, vol = 0.5, delay = 0) {
+  const c = getAudio(); if (!c) return;
+  const t = c.currentTime + delay;
+  const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07 * vol, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + rnd(0.25, 0.4));
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.45);
+}
+
+// Colpo sul ghiaccio: sceglie a caso tra tre tipi, più il crepitio della crepa che si allarga.
+function hitSound() {
+  const r = Math.random();
+  if (r < 0.38) { sharpCrack(1); crepitio(0.5, 0.05); }
+  else if (r < 0.7) { crepitio(0.9); sharpCrack(0.45, 0.12); }
+  else { rumble(0.8); sharpCrack(0.7, 0.05); crepitio(0.35, 0.18); }
+}
+// Frantumazione: boato, molti schianti, cocci che tintinnano.
 function shatterSound() {
-  for (let i = 0; i < 16; i++) crackSound(0.7 + Math.random() * 0.6, i * 0.03 + Math.random() * 0.05);
-  thumpSound(0.02);
+  rumble(1.1);
+  for (let i = 0; i < 6; i++) sharpCrack(0.8 + Math.random() * 0.5, 0.05 + i * rnd(0.05, 0.09));
+  crepitio(0.8, 0.2);
+  for (let i = 0; i < 7; i++) glassPing(rnd(2600, 5600), rnd(0.5, 1), 0.3 + i * rnd(0.06, 0.14));
+}
+// Campanelle di Natale: arpeggio di campane con armonici, poi l'accordo finale.
+function bell(freq, vol = 1, delay = 0, decay = 1.6) {
+  const c = getAudio(); if (!c) return;
+  const t = c.currentTime + delay;
+  [[1, 1], [2.01, 0.42], [2.76, 0.22], [5.4, 0.09]].forEach(([k, a], i) => {
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = freq * k;
+    const g = c.createGain();
+    const d = decay / (1 + i * 0.8);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * vol * a, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.05);
+  });
+}
+// Rivelazione: campanelline in salita e un accordo festoso.
+function revealSound() {
+  const notes = [659.25, 783.99, 987.77, 1318.5, 1567.98];
+  notes.forEach((f, i) => bell(f, 1, i * 0.13, 1.4));
+  [1318.5, 1567.98, 1975.5].forEach((f) => bell(f, 0.9, 0.85, 2.6));
+  for (let i = 0; i < 6; i++) glassPing(rnd(2400, 4200), 0.5, 0.9 + i * 0.09);
+}
+// Apertura della busta: fruscio di carta.
+function paperSound() {
+  const c = getAudio(); if (!c) return;
+  const t = c.currentTime;
+  const s1 = c.createBufferSource(); s1.buffer = noise(c);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.7;
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.15);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+  s1.connect(bp); bp.connect(g); g.connect(c.destination); s1.start(t, Math.random() * 0.5, 0.9);
 }
 
 // Superficie di ghiaccio: venature, bolle, brina, sfumature di profondità.
@@ -92,6 +159,13 @@ function paintIce(c, W, H) {
     c.strokeStyle = 'rgba(255,255,255,0.32)'; c.lineWidth = 0.8;
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
     c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2); c.fill();
+  }
+  // riflessi di vetro: bande lucide diagonali, come una superficie trasparente
+  for (let i = 0; i < 3; i++) {
+    const x0 = W * (0.1 + i * 0.35);
+    const gb = c.createLinearGradient(x0, 0, x0 + W * 0.28, H);
+    gb.addColorStop(0, 'rgba(255,255,255,0)'); gb.addColorStop(0.5, 'rgba(255,255,255,0.14)'); gb.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gb; c.fillRect(0, 0, W, H);
   }
   // riflesso diagonale della luce
   const sh = c.createLinearGradient(0, 0, W, H * 0.8);
@@ -175,7 +249,7 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
     if (st.phase !== 'ice') return;
     drawCrack(st.tctx, genCrack(x, y));
     st.hits += 1;
-    crackSound(0.8 + Math.random() * 0.4);
+    hitSound();
     drawMain();
     if (st.hits >= HITS_TO_SHATTER) shatter(x, y);
   }
@@ -219,14 +293,16 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
         c.translate(sh.ox + sh.cx, sh.oy + sh.cy); c.rotate(sh.rot); c.translate(-sh.cx, -sh.cy);
         c.beginPath(); sh.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath();
         c.shadowColor = 'rgba(0,40,70,0.35)'; c.shadowBlur = 14; c.shadowOffsetY = 6;
-        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.2; c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.4; c.stroke();
         c.clip();
         c.shadowColor = 'transparent';
         c.drawImage(tex, 0, 0, W, H);
+        // effetto vetro: luce sul bordo e riflesso diagonale dentro al frammento
+        const gl = c.createLinearGradient(sh.cx - 60, sh.cy - 60, sh.cx + 60, sh.cy + 60);
+        gl.addColorStop(0, 'rgba(255,255,255,0.38)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,60,90,0.16)');
+        c.fillStyle = gl; c.fill();
         c.restore();
       }
-      if (frames === 12) crackSound(0.3);
-      if (frames === 26) crackSound(0.22);
       if (alive && frames < 280) { st.raf = requestAnimationFrame(step); }
       else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); setP('letter'); }
     };
@@ -239,8 +315,8 @@ export default function IceReveal({ name, avatarUrl, label = 'Devi fare il regal
     if (s.current.phase !== 'letter') return;
     setP('opening');
     setOpened(true);
-    crackSound(0.25);
-    setTimeout(() => { setP('sheet'); celebrate(); }, 1000);
+    paperSound();
+    setTimeout(() => { setP('sheet'); revealSound(); celebrate(); }, 1000);
   }
 
   const iceOn = phase === 'ice' || phase === 'shatter';
