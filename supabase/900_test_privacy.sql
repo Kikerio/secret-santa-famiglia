@@ -164,70 +164,57 @@ reset role;
 -- ---------------------------------------------------------------
 insert into public.wishlist_items (id, owner_id, title, kind, price_chf, saved_chf) values
   ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-00000000000a', 'Moto di prova', 'pot', 5000, 1000);
-set local role authenticated;
--- Bruno contribuisce in anonimo
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+-- Dopo la 006 i contributi non si scrivono mai direttamente dal client:
+-- la preparazione si fa come proprietario, e i tentativi diretti devono essere bloccati.
+-- Bruno contribuisce in anonimo (via /api/pledges, qui simulato dal proprietario)
 insert into public.pledges (item_id, user_id, amount_chf, anonymous) values
   ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-00000000000b', 50, true);
+set local role authenticated;
+-- Nessuna scrittura diretta sui contributi, né a nome proprio né di altri
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
 do $$ begin
-  begin -- né a nome di un altro
+  begin
     insert into public.pledges (item_id, user_id, amount_chf)
     values ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-00000000000c', 10);
-    raise exception 'TEST FALLITO (e): contributo a nome di un altro';
+    raise exception 'TEST FALLITO (e): scrittura diretta di un contributo';
   exception when insufficient_privilege then null;
   end;
-end $$;
--- Carla non può "dividere" un regalo che Bruno ha prenotato da solo
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
-do $$ begin
   begin
-    insert into public.pledges (item_id, user_id, amount_chf)
-    values ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-00000000000c', 10);
-    raise exception 'TEST FALLITO (e): contributo su un regalo prenotato da un altro';
+    update public.pledges set amount_chf = 1;
+    raise exception 'TEST FALLITO (e): modifica diretta di un contributo';
   exception when insufficient_privilege then null;
   end;
-end $$;
--- Bruno (che l'ha prenotato) chiede una mano; poi Carla si unisce
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
-insert into public.pledges (item_id, user_id, amount_chf, anonymous) values
-  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-00000000000b', 100, true);
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
-insert into public.pledges (item_id, user_id, amount_chf) values
-  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-00000000000c', 100);
-delete from public.pledges where item_id = '00000000-0000-4000-8000-0000000000f1';
--- Anna (proprietaria) non vede nulla e non può contribuire
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
-do $$ declare n int; begin
-  select count(*) into n from public.pledges;
-  if n <> 0 then raise exception 'TEST FALLITO (e): la proprietaria legge % contributi', n; end if;
-  select count(*) into n from public.wishlist_pledges('00000000-0000-4000-8000-00000000000a');
-  if n <> 0 then raise exception 'TEST FALLITO (e): la funzione dà % contributi alla proprietaria', n; end if;
   begin
-    insert into public.pledges (item_id, user_id, amount_chf)
-    values ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-00000000000a', 10);
-    raise exception 'TEST FALLITO (e): la proprietaria contribuisce alla propria colletta';
+    delete from public.pledges;
+    raise exception 'TEST FALLITO (e): cancellazione diretta di un contributo';
   exception when insufficient_privilege then null;
   end;
-  if public.item_can_pledge('00000000-0000-4000-8000-0000000000f1') or public.item_can_pledge('00000000-0000-4000-8000-0000000000f2')
-    then raise exception 'TEST FALLITO (e): la proprietaria scopre qualcosa da item_can_pledge'; end if;
-  delete from public.pledges;
 end $$;
--- Carla vede l'importo ma non il nome, e non tocca il contributo di Bruno
+-- Carla non vede il nome di Bruno, ma vede l'importo anonimo
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
 do $$ declare n int; r record; begin
   select count(*) into n from public.pledges;
   if n <> 0 then raise exception 'TEST FALLITO (e): Carla legge righe altrui'; end if;
   select * into r from public.wishlist_pledges('00000000-0000-4000-8000-00000000000a') where item_id = '00000000-0000-4000-8000-0000000000f2';
   if r.amount_chf is distinct from 50 or r.name is not null or r.mine then raise exception 'TEST FALLITO (e): contributo anonimo mostrato male'; end if;
-  update public.pledges set amount_chf = 1;
-  delete from public.pledges;
 end $$;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+-- Anna (proprietaria) non vede contributi sulle proprie collette e non può contribuire
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
 do $$ declare n int; begin
-  select count(*) into n from public.pledges where amount_chf = 50;
-  if n <> 1 then raise exception 'TEST FALLITO (e): un altro ha cambiato il contributo'; end if;
+  select count(*) into n from public.pledges;
+  if n <> 0 then raise exception 'TEST FALLITO (e): la proprietaria legge % contributi', n; end if;
+  select count(*) into n from public.wishlist_pledges('00000000-0000-4000-8000-00000000000a');
+  if n <> 0 then raise exception 'TEST FALLITO (e): la funzione dà % contributi alla proprietaria', n; end if;
+  if public.item_can_pledge('00000000-0000-4000-8000-0000000000f1') or public.item_can_pledge('00000000-0000-4000-8000-0000000000f2')
+    then raise exception 'TEST FALLITO (e): la proprietaria scopre qualcosa da item_can_pledge'; end if;
 end $$;
 reset role;
+-- Il contributo di Bruno è ancora lì, intatto
+do $$ declare n int; begin
+  select count(*) into n from public.pledges where amount_chf = 50 and user_id = '00000000-0000-4000-8000-00000000000b';
+  if n <> 1 then raise exception 'TEST FALLITO (e): il contributo di Bruno è cambiato'; end if;
+end $$;
+delete from public.pledges where item_id in ('00000000-0000-4000-8000-0000000000f1','00000000-0000-4000-8000-0000000000f2');
 
 select '✅ TUTTI I TEST DI PRIVACY SUPERATI' as risultato;
 
