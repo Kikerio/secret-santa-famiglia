@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthProvider';
-import { api } from '@/lib/supabaseClient';
+import { api, getSupabase } from '@/lib/supabaseClient';
 import { Avatar, Spinner } from '@/components/UI';
 import { GlassIcon, Ico } from '@/components/Icons';
 import SetupBanner from '@/components/SetupBanner';
@@ -26,7 +26,7 @@ export default function Home() {
 
   const loadDraw = useCallback(() => {
     setDraw(null);
-    api('/api/draw/me').then(setDraw).catch((e) => setDraw({ status: 'error', message: e?.message }));
+    api('/api/draw/me').then(setDraw).catch((e) => setDraw({ status: 'error', message: e?.message, expired: e?.status === 401 }));
   }, []);
   useEffect(() => { loadDraw(); }, [loadDraw]);
 
@@ -74,7 +74,11 @@ export default function Home() {
             <div className="glass card error-box">
               <p>Non riesco a caricare l’estrazione.</p>
               {draw.message && <p className="tiny">{draw.message}</p>}
-              <button type="button" className="btn ghost" onClick={loadDraw}>Riprova</button>
+              {draw.status === 'error' && draw.expired ? (
+                <button type="button" className="btn primary" onClick={() => { getSupabase().auth.signOut().finally(() => { window.location.href = '/login'; }); }}>Accedi di nuovo</button>
+              ) : (
+                <button type="button" className="btn ghost" onClick={loadDraw}>Riprova</button>
+              )}
             </div>
           )}
           {draw?.status === 'ready' && (draw.scratched || revealed ? (
