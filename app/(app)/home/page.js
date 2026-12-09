@@ -5,7 +5,8 @@ import { useAuth } from '@/components/AuthProvider';
 import { api, getSupabase } from '@/lib/supabaseClient';
 import { Avatar, Spinner } from '@/components/UI';
 import { GlassIcon, Ico } from '@/components/Icons';
-import SetupBanner from '@/components/SetupBanner';
+import SetupBanner, { useProfileCompletion } from '@/components/SetupBanner';
+import { createPortal } from 'react-dom';
 import ScratchCard from '@/components/ScratchCard';
 import { useCountdown } from '@/components/Countdown';
 import InstallBanner from '@/components/InstallBanner';
@@ -23,6 +24,8 @@ export default function Home() {
   const { profile, event } = useAuth();
   const [draw, setDraw] = useState(null);
   const [revealed, setRevealed] = useState(false);
+  const completion = useProfileCompletion(profile.id);
+  const gated = draw?.status === 'ready' && completion && !completion.complete;
 
   const loadDraw = useCallback(() => {
     setDraw(null);
@@ -52,6 +55,22 @@ export default function Home() {
 
       <SetupBanner />
 
+      {gated && typeof document !== 'undefined' && createPortal(
+        <div className="gate-backdrop">
+          <div className="gate-card glass strong" role="alertdialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-desc">
+            <GlassIcon name="lock" tone="red" size={52} />
+            <h2 id="gate-title">Completa il profilo</h2>
+            <p id="gate-desc">Devi ancora completare il tuo profilo per poter scoprire chi hai come Babbo Natale segreto.</p>
+            <ul className="gate-list">
+              <li className={completion.identikit ? 'ok' : ''}>{completion.identikit ? '✓' : '○'} Identikit (taglie, gusti)</li>
+              <li className={completion.ideas ? 'ok' : ''}>{completion.ideas ? '✓' : '○'} Almeno 3 idee regalo</li>
+            </ul>
+            <Link href="/desideri" className="btn primary block">Completa il profilo</Link>
+          </div>
+        </div>,
+        document.body
+      )}
+
       <div className="bento">
         <section className="bento-wide" aria-labelledby="draw-title">
           <h2 id="draw-title" className="sr-only">La tua estrazione</h2>
@@ -80,7 +99,8 @@ export default function Home() {
               )}
             </div>
           )}
-          {draw?.status === 'ready' && (draw.scratched || revealed ? (
+          {gated && <div className="gate-placeholder glass card"><p>La tua estrazione è pronta.</p></div>}
+          {draw?.status === 'ready' && !gated && (draw.scratched || revealed ? (
             <ReceiverCard r={draw.receiver} fresh={revealed} />
           ) : (
             <ScratchCard onReveal={onReveal}>

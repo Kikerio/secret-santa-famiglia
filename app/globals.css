@@ -705,3 +705,14 @@ section > .group-title { margin-top: 6px; }
 .info-place { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink-2); }
 .info-notes { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
 .info-box .btn { margin-top: 10px; align-self: stretch; }
+
+/* Blocco prima della scoperta: profilo non completo */
+.gate-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(20, 8, 10, 0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.gate-card { width: min(420px, 100%); padding: 26px 22px 22px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.gate-card h2 { margin: 6px 0 0; font-size: 24px; }
+.gate-card p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.gate-list { list-style: none; margin: 8px 0 6px; padding: 0; width: 100%; display: grid; gap: 8px; text-align: left; }
+.gate-list li { font-size: 16px; color: var(--ink-2); padding: 10px 14px; border-radius: 14px; background: rgba(127, 127, 127, 0.1); }
+.gate-list li.ok { color: var(--ink); }
+.gate-card .btn { margin-top: 8px; }
+.gate-placeholder { text-align: center; color: var(--ink-2); }
