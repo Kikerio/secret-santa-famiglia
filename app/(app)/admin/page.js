@@ -99,6 +99,7 @@ export default function Admin() {
       <div className="row">
         <Link href="/profilo" className="btn ghost icon" aria-label="Torna al profilo"><Ico.back width={22} height={22} /></Link>
         <div className="grow"><h1 style={{ fontSize: 25 }}>Pannello organizzatore</h1><p className="small muted">Solo tu lo vedi</p></div>
+        <Link href="/admin/anteprima" className="btn ghost">Anteprima svelamento</Link>
       </div>
 
       {data.weakCode && (
