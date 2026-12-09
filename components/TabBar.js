@@ -9,7 +9,7 @@ const TABS = [
   { href: '/regali', label: 'Regali', icon: 'shirt' },
   { href: '/home', label: 'Home', icon: 'home', center: true },
   { href: '/famiglia', label: 'Famiglia', icon: 'family' },
-  { href: '/chat', label: 'Chat', icon: 'mail' },
+  { href: '/santa-mail', label: 'Santa Mail', icon: 'mail' },
 ];
 
 export default function TabBar() {

@@ -35,6 +35,7 @@ export default function Admin() {
       setEv({
         name: e.name || 'Secret Santa di Famiglia', year: e.year || new Date().getFullYear(), budget_chf: e.budget_chf ?? 50,
         exchange_at: toLocalInput(e.exchange_at), location: e.location || '', reveal_at: toLocalInput(e.reveal_at),
+        lunch_at: toLocalInput(e.lunch_at), lunch_location: e.lunch_location || '', lunch_notes: e.lunch_notes || '',
         exclusion_types: e.exclusion_types || [],
       });
     } catch (err) { toast(err.message); }
@@ -54,7 +55,7 @@ export default function Admin() {
     try {
       await api('/api/admin/event', { method: 'POST', body: {
         ...ev, budget_chf: Number(String(ev.budget_chf).replace(',', '.')),
-        exchange_at: fromLocalInput(ev.exchange_at), reveal_at: fromLocalInput(ev.reveal_at),
+        exchange_at: fromLocalInput(ev.exchange_at), reveal_at: fromLocalInput(ev.reveal_at), lunch_at: fromLocalInput(ev.lunch_at),
       } });
       toast('Evento salvato ✓'); await load(); refresh();
     } catch (err) { toast(err.message); } finally { setSaving(false); }
@@ -129,6 +130,9 @@ export default function Admin() {
         </div>
         <div className="field"><label htmlFor="ex">Data e ora dello scambio</label><input id="ex" type="datetime-local" className="input" value={ev.exchange_at} onChange={(e) => setEv({ ...ev, exchange_at: e.target.value })} /></div>
         <div className="field"><label htmlFor="el">Luogo</label><input id="el" className="input" value={ev.location} onChange={(e) => setEv({ ...ev, location: e.target.value })} placeholder="es. Casa della nonna, Lugano" /></div>
+        <div className="field"><label htmlFor="lt">Data e ora del pranzo</label><input id="lt" type="datetime-local" className="input" value={ev.lunch_at} onChange={(e) => setEv({ ...ev, lunch_at: e.target.value })} /></div>
+        <div className="field"><label htmlFor="ll">Luogo del pranzo</label><input id="ll" className="input" value={ev.lunch_location} onChange={(e) => setEv({ ...ev, lunch_location: e.target.value })} placeholder="es. Ristorante Grotto, Lugano" /></div>
+        <div className="field"><label htmlFor="ln">Note del pranzo</label><textarea id="ln" className="input" rows={2} maxLength={300} value={ev.lunch_notes} onChange={(e) => setEv({ ...ev, lunch_notes: e.target.value })} placeholder="es. Portate il vostro regalo, arrivo alle 11:30" /></div>
         <div className="field"><label htmlFor="er">Data e ora dello Svelamento</label><input id="er" type="datetime-local" className="input" value={ev.reveal_at} onChange={(e) => setEv({ ...ev, reveal_at: e.target.value })} />
           <span className="hint">Da quel momento tutti vedono chi ha pescato chi. Ora svizzera.</span></div>
         <p className="tiny">Se cambi l’anno viene creata una nuova edizione: quella vecchia resta salvata per evitare di ripetere gli stessi abbinamenti.</p>

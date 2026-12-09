@@ -1,14 +1,12 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { api, getSupabase } from '@/lib/supabaseClient';
 import { Spinner, useToast } from '@/components/UI';
-import { Ico } from '@/components/Icons';
 
-// Chat: con il tuo Babbo Natale (Santa Mail), di gruppo e al partner di una persona. Tutto in anonimo.
-export default function Chat() {
+// Chat di gruppo e al partner: tutto in anonimo. Usata dentro Santa Mail.
+export default function FamilyChat({ mode }) {
   const toast = useToast();
-  const [tab, setTab] = useState('group');
+  const tab = mode;
   const [notes, setNotes] = useState(null);
   const [people, setPeople] = useState([]);
   const [about, setAbout] = useState('');
@@ -37,18 +35,7 @@ export default function Chat() {
 
   const shown = (notes || []).filter((n) => (tab === 'partner' ? n.kind === 'partner' : n.kind === 'group'));
   return (
-    <div className="stack">
-      <div className="page-head"><div><h1>Chat</h1><p className="sub">Tutto in anonimo</p></div></div>
-
-      <Link href="/santa-mail" className="glass card row" style={{ textDecoration: 'none', color: 'inherit' }}>
-        <Ico.mail width={22} height={22} aria-hidden="true" /><span className="grow"><b>Babbo Natale segreto</b><span className="small muted"> · la tua Santa Mail</span></span>
-      </Link>
-
-      <div className="row" role="tablist" aria-label="Conversazioni" style={{ gap: 8 }}>
-        <button type="button" role="tab" className="pill" aria-selected={tab === 'group'} aria-pressed={tab === 'group'} onClick={() => setTab('group')}>Gruppo</button>
-        <button type="button" role="tab" className="pill" aria-selected={tab === 'partner'} aria-pressed={tab === 'partner'} onClick={() => setTab('partner')}>Partner di una persona</button>
-      </div>
-
+    <>
       <section className="glass card stack" aria-label={tab === 'partner' ? 'Messaggi al partner' : 'Messaggi di gruppo'}>
         {notes === null ? <Spinner /> : shown.length === 0
           ? <p className="small muted">{tab === 'partner' ? 'Nessun messaggio al partner.' : 'Nessun messaggio di gruppo per ora.'}</p>
@@ -69,6 +56,6 @@ export default function Chat() {
           <textarea id="ch-text" className="input" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></div>
         <button className="btn primary block" disabled={busy}>Invia in anonimo</button>
       </form>
-    </div>
+    </>
   );
 }

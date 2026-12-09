@@ -7,6 +7,7 @@ import { Avatar, Spinner, useToast } from '@/components/UI';
 import { Ico, GlassIcon } from '@/components/Icons';
 import { SnowGlobe } from '@/components/Illustrations';
 import { timeShort } from '@/lib/format';
+import FamilyChat from '@/components/FamilyChat';
 
 export default function Page() {
   return <Suspense fallback={<Spinner />}><SantaMail /></Suspense>;
@@ -16,7 +17,7 @@ function SantaMail() {
   const params = useSearchParams();
   const { profile } = useAuth();
   const toast = useToast();
-  const [tab, setTab] = useState(params.get('tab') === 'santa' ? 'santa' : 'giftee');
+  const [tab, setTab] = useState(['santa','group','partner'].includes(params.get('tab')) ? params.get('tab') : 'giftee');
   const [draw, setDraw] = useState(null);
   const [msgs, setMsgs] = useState(null);
   const [text, setText] = useState('');
@@ -60,13 +61,25 @@ function SantaMail() {
 
   const ready = draw?.status === 'ready';
 
+  const tabs = (
+    <div className="segmented" role="tablist" aria-label="Conversazioni">
+      <button role="tab" aria-selected={tab === 'santa'} onClick={() => setTab('santa')}>Il mio Babbo Natale</button>
+      <button role="tab" aria-selected={tab === 'giftee'} onClick={() => setTab('giftee')}>A chi faccio il regalo</button>
+      <button role="tab" aria-selected={tab === 'group'} onClick={() => setTab('group')}>Gruppo</button>
+      <button role="tab" aria-selected={tab === 'partner'} onClick={() => setTab('partner')}>Partner</button>
+    </div>
+  );
+  if (tab === 'group' || tab === 'partner') return (
+    <div className="stack">
+      <div className="page-head"><div><h1>Santa Mail</h1><p className="sub">Tutto in anonimo</p></div></div>
+      {tabs}
+      <FamilyChat mode={tab} />
+    </div>
+  );
   return (
     <div className="stack">
       <div className="page-head"><div><h1>Santa Mail</h1><p className="sub">Messaggi anonimi</p></div></div>
-      <div className="segmented" role="tablist" aria-label="Conversazioni">
-        <button role="tab" aria-selected={tab === 'giftee'} onClick={() => setTab('giftee')}>A chi faccio il regalo</button>
-        <button role="tab" aria-selected={tab === 'santa'} onClick={() => setTab('santa')}>Il mio Babbo Natale</button>
-      </div>
+      {tabs}
 
       {!draw ? <Spinner /> : !ready ? (
         <div className="glass card empty">
