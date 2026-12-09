@@ -19,6 +19,7 @@ export default function Admin() {
   const [ev, setEv] = useState(null);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [avMsg, setAvMsg] = useState('');
   const [drawing, setDrawing] = useState(false);
   const [drawErr, setDrawErr] = useState('');
   const [resetFor, setResetFor] = useState(null);
@@ -164,10 +165,13 @@ export default function Admin() {
         <div className="row"><GlassIcon name="sparkle" tone="red" /><h2 id="av-h" className="grow">Foto di Natale</h2></div>
         <p className="small muted">Assegna un avatar di Natale a chi non ha ancora una foto. Le foto già caricate restano.</p>
         <button type="button" className="btn ghost block" onClick={async () => {
-          if (!confirm('Assegnare un avatar di Natale a chi non ha una foto?')) return;
-          try { const r = await api('/api/admin/avatars', { method: 'POST' }); toast(`Avatar assegnati: ${r.assigned}`); }
-          catch (e) { toast(e.message || 'Non riuscito'); }
+          setAvMsg('Assegnazione in corso…');
+          try {
+            const r = await api('/api/admin/avatars', { method: 'POST' });
+            setAvMsg(r.assigned ? `Fatto: ${r.assigned} persone hanno ora un avatar di Natale.` : 'Tutti hanno già una foto o un avatar.');
+          } catch (e) { setAvMsg(`Non riuscito: ${e.message || 'errore sconosciuto'}`); }
         }}>Assegna avatar di Natale</button>
+        {avMsg && <p className="small" role="status" aria-live="polite">{avMsg}</p>}
       </section>
 
       {/* Partecipanti */}
