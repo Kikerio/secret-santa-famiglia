@@ -10,6 +10,8 @@ import { BandFilter, ItemsByBand, ItemCard, DETAIL_FIELDS } from '@/components/W
 import ItemForm from '@/components/ItemForm';
 import CashSettings from '@/components/CashSettings';
 import { OwnPotCard, PotForm } from '@/components/Pots';
+import { Sheet } from '@/components/UI';
+import { api } from '@/lib/supabaseClient';
 
 export default function MyWishlist() {
   const { profile, event } = useAuth();
@@ -112,6 +114,7 @@ export default function MyWishlist() {
               {items.filter((i) => i.kind !== 'cash').length < 3 && (
                 <p className="glass card sm small center"><b>Inserisci almeno 3 idee regalo.</b> Così chi ti ha pescato sa cosa ti piace.</p>
               )}
+              <NotesCard />
               <BandFilter value={filter} onChange={setFilter} budget={event?.budget_chf} />
               <ItemsByBand items={items} filter={filter} budget={event?.budget_chf} render={(it) => (
                 <ItemCard key={it.id} item={it} actions={<>
@@ -165,3 +168,62 @@ function Identikit({ userId }) {
     </form>
   );
 }
+
+/** Messaggi anonimi ricevuti (dal partner e di gruppo) + scrittura anonima. */
+function NotesCard() {
+  const toast = useToast();
+  const [notes, setNotes] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [people, setPeople] = useState([]);
+  const [kind, setKind] = useState('group');
+  const [about, setAbout] = useState('');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const sb = getSupabase();
+    sb.rpc('my_family_notes').then(({ data, error }) => setNotes(error ? [] : data || []));
+    sb.from('profiles').select('id, display_name').order('display_name').then(({ data }) => setPeople(data || []));
+  }, []);
+  async function send(e) {
+    e.preventDefault();
+    if (!text.trim()) return toast('Scrivi un messaggio');
+    setBusy(true);
+    try {
+      await api('/api/notes', { method: 'POST', body: { kind, about_id: about, body: text } });
+      toast('Messaggio inviato in anonimo ✓');
+      setText(''); setOpen(false);
+    } catch (err) { toast(err.message || 'Non riuscito'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="glass card stack" aria-labelledby="notes-h">
+      <div className="row"><h2 id="notes-h" className="grow">Messaggi anonimi</h2>
+        <button type="button" className="btn ghost" onClick={() => setOpen(true)}>Scrivi</button></div>
+      {notes === null ? <Spinner /> : notes.length === 0
+        ? <p className="small muted">Nessun messaggio per ora.</p>
+        : notes.map((n) => (
+          <p key={n.id} className="note-line small"><b>{n.kind === 'partner' ? 'Dal partner di famiglia' : 'Dal gruppo'}:</b> {n.body}</p>
+        ))}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Messaggio anonimo">
+        <form className="stack" onSubmit={send}>
+          <div className="field"><label htmlFor="nt-kind">A chi</label>
+            <select id="nt-kind" className="select" value={kind} onChange={(e) => setKind(e.target.value)}>
+              <option value="group">Tutto il gruppo</option>
+              <option value="partner">Al partner di una persona</option>
+            </select></div>
+          {kind === 'partner' && (
+            <div className="field"><label htmlFor="nt-about">Persona</label>
+              <select id="nt-about" className="select" value={about} onChange={(e) => setAbout(e.target.value)}>
+                <option value="">Scegli…</option>
+                {people.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+              </select></div>
+          )}
+          <div className="field"><label htmlFor="nt-text">Messaggio</label>
+            <textarea id="nt-text" className="input" rows={4} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></div>
+          <div className="sheet-actions"><button className="btn primary block" disabled={busy}>Invia in anonimo</button></div>
+        </form>
+      </Sheet>
+    </section>
+  );
+}
+
