@@ -99,8 +99,13 @@ export default function Admin() {
       <div className="row">
         <Link href="/profilo" className="btn ghost icon" aria-label="Torna al profilo"><Ico.back width={22} height={22} /></Link>
         <div className="grow"><h1 style={{ fontSize: 25 }}>Pannello organizzatore</h1><p className="small muted">Solo tu lo vedi</p></div>
-        <Link href="/admin/anteprima" className="btn ghost">Anteprima svelamento</Link>
       </div>
+
+      <Link href="/admin/anteprima" className="glass banner-reveal">
+        <GlassIcon name="sparkle" tone="red" size={40} />
+        <div className="grow"><b>Anteprima dello svelamento</b><div className="small muted">Guarda l’animazione con dati di prova</div></div>
+        <Ico.chevron className="chev" />
+      </Link>
 
       {data.weakCode && (
         <div className="error-box" role="alert">
