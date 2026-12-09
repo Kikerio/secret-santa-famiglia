@@ -31,9 +31,12 @@ export default function Anteprima() {
       <h1 className="reveal-title">Il Grande Svelamento</h1>
       <p className="reveal-sub">Rompi il ghiaccio per scoprire il tuo Babbo Natale segreto</p>
       {stage === 'ice' ? (
-        <ScratchCard variant="ice" label="Rompi il ghiaccio" sub="Passa il dito o il mouse" onReveal={() => { celebrate(); setStage('letter'); }}>
-          <div className="reveal-letter-closed" aria-hidden="true" />
-        </ScratchCard>
+        <>
+          <ScratchCard variant="ice" label="Rompi il ghiaccio" sub="Passa il dito o il mouse" onReveal={() => { celebrate(); setStage('letter'); }}>
+            <div className="reveal-letter-closed" aria-hidden="true" />
+          </ScratchCard>
+          <button type="button" className="btn ghost block" onClick={() => { celebrate(); setStage('letter'); }}>Mostra la lettera</button>
+        </>
       ) : (
         <div className="letter-open" aria-live="polite">
           <div className="letter-card">
