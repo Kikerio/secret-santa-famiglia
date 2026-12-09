@@ -6,7 +6,7 @@ import { getSupabase } from '@/lib/supabaseClient';
 import { Avatar, Spinner, Sheet, Switch, useToast } from '@/components/UI';
 import { Ico } from '@/components/Icons';
 import { useRelations } from '@/components/useRelations';
-import { relLabel } from '@/lib/relations';
+import { REL_LABEL, relLabel } from '@/lib/relations';
 import RelSelect from '@/components/RelSelect';
 
 const flat = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
