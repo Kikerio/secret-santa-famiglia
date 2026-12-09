@@ -25,7 +25,9 @@ export default function Home() {
   const [draw, setDraw] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const completion = useProfileCompletion(profile.id);
-  const gated = draw?.status === 'ready' && completion && !completion.complete;
+  const [nudge, setNudge] = useState(false);
+  // Ad ogni accesso alla home: promemoria chiudibile, senza bloccare nulla.
+  useEffect(() => { if (completion && !completion.complete) setNudge(true); }, [completion?.complete]); // eslint-disable-line
 
   const loadDraw = useCallback(() => {
     setDraw(null);
@@ -55,17 +57,18 @@ export default function Home() {
 
       <SetupBanner />
 
-      {gated && typeof document !== 'undefined' && createPortal(
-        <div className="gate-backdrop">
-          <div className="gate-card glass strong" role="alertdialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-desc">
-            <GlassIcon name="lock" tone="red" size={52} />
-            <h2 id="gate-title">Completa il profilo</h2>
-            <p id="gate-desc">Devi ancora completare il tuo profilo per poter scoprire chi hai come Babbo Natale segreto.</p>
+      {nudge && typeof document !== 'undefined' && createPortal(
+        <div className="gate-backdrop" onClick={() => setNudge(false)}>
+          <div className="gate-card glass strong" role="dialog" aria-modal="true" aria-labelledby="nudge-title" onClick={(e) => e.stopPropagation()}>
+            <GlassIcon name="gift" tone="red" size={52} />
+            <h2 id="nudge-title">Aiuta il tuo Babbo Natale</h2>
+            <p>Completa il tuo profilo, così il tuo Babbo Natale segreto e le altre persone sanno cosa ti piace.</p>
             <ul className="gate-list">
-              <li className={completion.identikit ? 'ok' : ''}>{completion.identikit ? '✓' : '○'} Identikit (taglie, gusti)</li>
-              <li className={completion.ideas ? 'ok' : ''}>{completion.ideas ? '✓' : '○'} Almeno 3 idee regalo</li>
+              <li className={completion?.identikit ? 'ok' : ''}>{completion?.identikit ? '✓' : '○'} Identikit (taglie, gusti)</li>
+              <li className={completion?.ideas ? 'ok' : ''}>{completion?.ideas ? '✓' : '○'} Almeno 3 idee regalo</li>
             </ul>
-            <Link href="/desideri" className="btn primary block">Completa il profilo</Link>
+            <Link href="/desideri" className="btn primary block" onClick={() => setNudge(false)}>Completa il profilo</Link>
+            <button type="button" className="btn ghost block" onClick={() => setNudge(false)}>Più tardi</button>
           </div>
         </div>,
         document.body
@@ -99,8 +102,7 @@ export default function Home() {
               )}
             </div>
           )}
-          {gated && <div className="gate-placeholder glass card"><p>La tua estrazione è pronta.</p></div>}
-          {draw?.status === 'ready' && !gated && (draw.scratched || revealed ? (
+          {draw?.status === 'ready' && (draw.scratched || revealed ? (
             <ReceiverCard r={draw.receiver} fresh={revealed} />
           ) : (
             <ScratchCard onReveal={onReveal}>
