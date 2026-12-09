@@ -19,7 +19,7 @@ export async function POST(req) {
   if (b.location !== undefined) patch.location = String(b.location).slice(0, 160);
   if (b.lunch_at !== undefined) patch.lunch_at = b.lunch_at || null;
   if (b.lunch_location !== undefined) patch.lunch_location = String(b.lunch_location || '').slice(0, 160) || null;
-  if (b.lunch_notes !== undefined) patch.lunch_notes = String(b.lunch_notes || '').slice(0, 300) || null;
+  if (b.lunch_notes !== undefined) patch.lunch_notes = String(b.lunch_notes || '').slice(0, 2000) || null;
   if (b.reveal_at !== undefined) patch.reveal_at = b.reveal_at || null;
   if (Array.isArray(b.exclusion_types)) {
     const valid = REL_TYPES.map((r) => r.id);

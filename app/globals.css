@@ -703,7 +703,7 @@ section > .group-title { margin-top: 6px; }
 .stat .big.days.info-time { font-size: clamp(52px, 16vw, 72px); }
 .info-date { font-size: 17px; font-weight: 600; text-transform: capitalize; }
 .info-place { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink-2); }
-.info-notes { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.info-notes { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); white-space: pre-line; line-height: 1.5; }
 .info-box .btn { margin-top: 10px; align-self: stretch; }
 
 /* Blocco prima della scoperta: profilo non completo */
