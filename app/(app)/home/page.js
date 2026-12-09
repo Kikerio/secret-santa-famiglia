@@ -92,8 +92,8 @@ export default function Home() {
         <Days target={event?.exchange_at} />
         <div className="glass stat bento-box" aria-label="Budget">
           <span className="k">Budget</span>
-          <span className="big days budget-amt">{event?.budget_chf ? `${Math.floor(Number(event.budget_chf))} Fr.` : '—'}</span>
-          <span className="unit">al massimo</span>
+          <span className={`big days ${event?.budget_chf && Math.floor(Number(event.budget_chf)) > 99 ? 'long' : ''}`}>{event?.budget_chf ? Math.floor(Number(event.budget_chf)) : '—'}</span>
+          <span className="unit">franchi al massimo</span>
         </div>
 
         <EventInfo
